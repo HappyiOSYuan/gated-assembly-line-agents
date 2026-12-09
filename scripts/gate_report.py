@@ -31,6 +31,12 @@
      「报出问题」= 退出码非 0，或输出匹配 --flag-re（默认 error≥1 / BUILD FAILED / FAILED）。
      命令只读脚本（cat / grep / sed 等）不算跑过。拿不准的用 --samples 看原文。
 
+  4) rounds —— 跨会话从日志里数轮次（不靠主控事后回忆）：每次派发算一轮，看它交给用户后是被打回、验收、还是没反馈
+     python3 -I gate_report.py rounds [--project SUBSTR ...] [--since YYYY-MM-DD] [--coder-re …] [--designer-re …] [--build-re …]
+     和 stats 的自报数字对照：日志打回率明显高于自报返工率，说明验收行少记了轮次。
+     用户的回复多半是新需求 / 追加修改 / 做决定，关键词分不出「漏网 bug」和「口味」：认不出的记「?」，
+     加 --list 逐轮列出用户原话，复查时照原话判断，不靠主控事后回忆。
+
   验收行的发现者可以写到具体关卡：`发现者 脚本:L09/审diff`、`脚本:design_lint`、`设计评分`、`break-ui`。
   冒号前是大类（统计照旧），冒号后是细项（stats 另列「按关卡」）。
 
@@ -154,9 +160,11 @@ def cmd_stats(a):
 
 USER_REJECT = re.compile(
     r"不对|不行|还是不|还是有|还是没|又出|又有|没变|没生效|没效果|报错|闪退|崩溃|崩了|有问题|错了|不是这样|不满意|"
+    r"不显示|显示不|没显示|不应该|还有个问题|还有一个问题|丢了|没反应|点不了|不能用|对不上|"
     r"\bbug\b|\bwrong\b|still (?:broken|wrong|there)|broken|doesn'?t work|not working|crash", re.I)
 USER_ACCEPT = re.compile(
-    r"^(?:好了|可以了?|没问题|ok|okay|lgtm|通过|搞定|验收通过)[。!！.\s]*$|提交了|验收通过|改动没问题", re.I)
+    r"^(?:好了|可以了?|没问题了?|ok|okay|lgtm|通过|搞定|验收通过)[。!！.\s]*$|提交了|验收通过|改动没问题|"
+    r"确认(?:了，?)?(?:可以|没问题|无误)|(?:这批|都|已经)可以了|^没问题了?|确认无误", re.I)
 NOT_FEEDBACK = re.compile(r"^(?:This session is being continued|\[Request interrupted|<command-|<local-command)")
 NOTIFY_ID = re.compile(r"<tool-use-id>(\S+?)</tool-use-id>")
 ACCEPT_LINE = re.compile(r"轮次\s*(?:\d+|\?)|rounds\s*(?:\d+|\?)", re.I)
@@ -503,6 +511,73 @@ def cmd_session(a):
     return 1 if has_error else 0
 
 
+# ======================= rounds =======================
+
+def project_files(projects, since):
+    base = os.path.expanduser("~/.claude/projects")
+    projs = [p.lower() for p in (projects or [default_project_hint()])]
+    out = []
+    for d in glob.glob(os.path.join(base, "*")):
+        if os.path.isdir(d) and any(p in os.path.basename(d).lower() for p in projs):
+            for f in glob.glob(os.path.join(d, "*.jsonl")):
+                if not since or dt_of(f) >= since:
+                    out.append(f)
+    return projs, sorted(out, key=os.path.getmtime)
+
+
+def dt_of(path):
+    import datetime
+    return datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
+
+
+def cmd_rounds(a):
+    projs, files = project_files(a.project, a.since)
+    if not files:
+        print(f"没找到会话（项目 {', '.join(projs)}）")
+        return 0
+    tally = collections.defaultdict(collections.Counter)
+    briefs = collections.Counter()
+    listing = []
+    for f in files:
+        s = Session(a)
+        for ev in events(f):
+            s.feed(*ev)
+        s.finish()
+        for r in s.rounds:
+            if r["kind"] in ("coder", "designer", "lead-edit"):
+                tally[r["kind"]][r["end_kind"]] += 1
+                if r["kind"] in ("coder", "designer") and r["brief"] != "?":
+                    briefs[r["brief"]] += 1
+                if a.list and r["end_kind"] != "end":
+                    listing.append((dt_of(f), os.path.basename(f)[:8], r))
+    print(f"{len(files)} 个会话{'（自 ' + a.since + '）' if a.since else ''}，从日志数的轮次：")
+    name = {"coder": "编码派发", "designer": "设计派发", "lead-edit": "主控直接改"}
+    tot_fb = tot_rej = 0
+    for k in ("coder", "designer", "lead-edit"):
+        c = tally.get(k)
+        if not c:
+            continue
+        n = sum(c.values())
+        fb = c["accept"] + c["reject"] + c["user"]
+        tot_fb += fb
+        tot_rej += c["reject"]
+        rate = f"，交给用户的轮次里打回 {c['reject'] / fb:.0%}" if fb else ""
+        print(f"  {name[k]:<6} {n:>4} 轮：打回 {c['reject']} · 验收 {c['accept']} · 其他回复 {c['user']} · 没等到反馈 {c['end']}{rate}")
+    if tot_fb:
+        print(f"  合计：交给用户 {tot_fb} 轮，被打回 {tot_rej}（{tot_rej / tot_fb:.0%}）")
+    multi = {b: n for b, n in briefs.items() if n >= 2}
+    if multi:
+        print(f"\n同一份任务书派了 ≥2 次：{len(multi)} 份（" + "、".join(f"{b}×{n}" for b, n in sorted(multi.items(), key=lambda x: -x[1])[:8]) + "）")
+    if listing:
+        mark = {"reject": "打回", "accept": "验收", "user": "  ? "}
+        print("\n逐轮（日期 会话#序号 [判断] 种类 任务书 → 用户下一句原话）；「?」的请照原话判断：漏网 bug / 口味 / 新需求 / 无关")
+        for d, sid, r in listing:
+            print(f"  {d} {sid}#{r['end_idx']:<4} [{mark[r['end_kind']]}] {r['kind']:<9} {r['brief'][:34]:<34} → {r['end_text']}")
+    print("\n和 `stats` 的自报数字对照：日志打回率明显高于自报的返工率（1 − 一次通过率），说明验收行少记了轮次。")
+    print("「打回」「验收」按用户原话的关键词判断；修复轮常换新任务书名，所以按任务书合并只是下限。")
+    return 0
+
+
 # ======================= runs =======================
 
 RUN_TOOL = re.compile(r"(?:^|[\s/])([\w.-]+\.(?:py|sh))\b")
@@ -605,7 +680,16 @@ def main():
     ru.add_argument("--flag-re", help=f"输出里算「报出问题」的正则（默认 {RUN_FLAG}）")
     ru.add_argument("--limit", type=int, default=30)
     ru.add_argument("--samples", type=int, default=0, help="每个脚本列几条报出问题的原文")
+    rd = sub.add_parser("rounds", help="跨会话从日志数轮次和打回率（对照验收行的自报）")
+    rd.add_argument("--project", action="append", help="项目目录名子串（可多次；默认取当前工作区目录名）")
+    rd.add_argument("--since", help="只看该日期及之后修改过的会话（YYYY-MM-DD）")
+    rd.add_argument("--build-re", help="项目编译命令的正则")
+    rd.add_argument("--coder-re", help="项目自己的编码派发脚本名正则，如 gf_cursor")
+    rd.add_argument("--designer-re", help="项目自己的设计派发脚本名正则，如 gf_gemini")
+    rd.add_argument("--list", action="store_true", help="逐轮列出用户下一句原话，供复查时人工判断")
     a = ap.parse_args()
+    if a.mode == "rounds":
+        return cmd_rounds(a)
     if a.mode == "runs":
         return cmd_runs(a)
     if a.mode == "stats":
