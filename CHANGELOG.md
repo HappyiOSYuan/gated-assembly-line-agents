@@ -1,0 +1,97 @@
+# Changelog
+
+[English](#english) · [中文](#中文)
+
+## English
+
+### 2026-12-08
+- **Bounded executor runs** (from a first-principles pass over common agent patterns: every loop needs a limit, an explicit "unfinished" exit, real-world verification and permissions):
+  - `run_role.sh` per-run timeout (`CODER_TIMEOUT_MIN` default 20, `DESIGNER_TIMEOUT_MIN` default 30, 0 = off): kills the process group, exits 124, logs "unfinished · timeout" to `leader-handoff.md`; no automatic rerun.
+  - Report status line: done / partial / **blocked**. Briefs gain a "when stuck" section — stop instead of improvising; blocked goes back to ① locate and is not a review round.
+  - Commit tripwire: `run_role.sh` compares git HEAD/upstream and `svnversion` before/after a run; a commit or push exits 3 and is logged.
+  - CLI-level deny: the Claude adapter blocks `git commit/push`, `svn commit/ci`; the Cursor adapter documents `.cursor/cli.json` `permissions.deny` (tested: prefix match, `git -c k=v commit` slips through, the tripwire covers it).
+  - Blocked / partial / timeout / unauthorized-commit runs are logged automatically and counted by `gate_report.py stats` — the evidence for whether briefs need an independent check.
+- README trimmed (duplicate Cons and token-saving lists → pointers); changelog moved here.
+
+### 2026-11-25
+- **Gate diagnosis (`scripts/gate_report.py`)**, inspired by superpowers' `diagnosing-superpowers` but script-only (no LLM):
+  - `stats` reads the `rounds N · found by` acceptance lines: average rounds, first-pass rate, catches per gate, gates that never caught anything, share reaching the user — the data behind "prune gates with data".
+  - `session [id]` reads a Claude Code lead transcript, splits it into rounds (dispatch → completion notice → the user's next message) and reports skipped gates, leaks (user rejections plus the gates that ran and missed) and circuit-breaker violations, each with `session#index` for `session_search.py --around`. Recognises prefixed project scripts (`gf_review_diff.py`), project dispatch wrappers (`--coder-re` / `--designer-re`), checks the brief tells the executor to run, and check summaries in dispatch logs.
+  - `SKILL.md` §6 and `references/memory-and-handover.md` §5 say when to run it.
+
+### 2026-11-24
+- **Always build before handing over**: any code change gets one incremental build of the changed module; a failing build never reaches the user (replaces "small changes skip the build").
+- **Circuit breaker covers behaviour classes**: a second bug in the same module and the same kind of behaviour (back / save / refresh / delete) counts as round 2 — write a state table (screen × action → keep / roll back / delete), get the user's OK, then fix every path at once.
+- **Prune gates with data**: log `rounds N · found by` on every acceptance; after 1–2 weeks drop gates that never catch anything; no new process rules until the data exists.
+- **Keep the SOP small**: AGENTS.md line cap (move details into skills/rules), rules audit after every milestone, and `scripts/handoff_rotate.py` keeps only the last 7 days of `leader-handoff.md`.
+- Role table: the lead's "no product code edits" now notes the fast-lane exception; two new pitfalls.
+- **Where it fits, and what it costs**: new `SKILL.md` §9 (good/poor fit, costs, limits), a Limitations section here, and a matching band at the bottom of the workflow chart.
+- **Pros and cons, saving tokens**: two new README sections; `references/token-saving.md` now says "build on every code change, read only the summary" (was "small changes skip the build").
+
+### 2026-11-23
+- **Design review rubric (`references/design-review.md`)**: 6-dimension 1–10 weighted scoring (dim 0 concept veto caps total at 6.0), content-parity hard gate, and "report violations only, no design fixes from lead" boundary.
+- **Worst-case UI stress test (`references/ui-stress-test.md`)**: realistic extreme-data stress test checklist (long names, `<null>`, 0/1/full-page+1, large/negative amounts, long filenames, bad image aspect ratios) before acceptance.
+- **Persistent memory, transcript search & lead handover (`references/memory-and-handover.md`)**:
+  - Single-source `.agents/MEMORY.md` (≤150 lines, `[tag]` bullets, wrap-up retro) + `scripts/memory_check.py` (lint + `--match` injection into briefs + auto-run in `review_diff.py`).
+  - `scripts/session_search.py` for no-LLM lookup of past user rulings.
+  - `scripts/takeover_lead.sh` + shared `$SOP_HOME/leader-handoff.md` for smooth backup-lead handover when quota runs out; `SOP_FORCE_FALLBACK=1` in `run_role.sh`.
+- **First-principles workflow upgrades**:
+  - **Fast / Standard / Full routing lanes** at the entry of `SKILL.md` to match process weight to risk.
+  - **Lightweight dynamic logic self-check** before asking the user to build (data parsing, param assembly, formatting, pagination boundaries) + error-branch parity checks.
+  - **Rule & skill GC (`memory_check.py --audit-rules`)** to flag dead paths, bloated (>300 lines) and stale rule files.
+  - **2-round circuit breaker**: stop after 2 consecutive rejected revs or bug-fix rounds to re-investigate root cause instead of blind retries.
+- **Workflow charts (`docs/workflow*.html` & `.png`)**: added all new gates/tools, color-coded Commit (amber) and Module Docs (indigo) stages, removed concrete model names, and annotated `≤2 rounds stop` on return edges.
+
+### 2026-11-08
+- Added design thinking (restate need, 4 form questions, direction cards, overreach check), keep-skeleton rule for redesigning shipped pages, module doc workflow, and new pitfalls.
+
+### 2026-10-31
+- Initial release: model-agnostic lead/coder/designer SOP, CLI adapters, `scope.py` / `review_diff.py` / `design_lint.py`, single-model modes, and bilingual interactive workflow charts.
+
+---
+
+## 中文
+
+### 2026-12-08
+- **执行角色单次运行有边界**（对照常见 Agent 范式做第一性原理检查：每个循环都要有上限、明确的「未完成」出口、用真实结果验收、事前权限）：
+  - `run_role.sh` 单次超时（`CODER_TIMEOUT_MIN` 默认 20、`DESIGNER_TIMEOUT_MIN` 默认 30，0 = 不限）：终止整组进程，退出码 124，交接文件记「未完成 · timeout」，不自动重跑。
+  - 报告第一行写状态：完成 / 部分完成 / **受阻**。任务书新增「卡住时」一节：对不上就停，不自己发挥；受阻回①摸底改任务书，不算审查轮次。
+  - 提交报警：`run_role.sh` 运行前后比对 git HEAD / 上游分支和 `svnversion`，出现提交或推送退出码 3 并记进交接文件。
+  - CLI 层禁提交：Claude 适配器禁 `git commit/push`、`svn commit/ci`；Cursor 适配器写明 `.cursor/cli.json` 的 `permissions.deny`（实测按前缀匹配，`git -c k=v commit` 能绕过，由提交报警兜底）。
+  - 受阻 / 部分完成 / 超时 / 越权提交自动记进交接文件，`gate_report.py stats` 统计——用来判断任务书要不要加独立检查。
+- README 精简（重复的缺点、省 token 清单改成链接）；更新记录挪到本文件。
+
+### 2026-11-25
+- **关卡诊断（`scripts/gate_report.py`）**：借鉴 superpowers 的 `diagnosing-superpowers`，但只用脚本、不调大模型：
+  - `stats` 读交接文件里的「轮次 N · 发现者」验收行：平均轮次、一次通过率、每道关卡拦下几次、从没拦过的关卡、漏到用户的占比——「用数据删关卡」的数据来源。
+  - `session [会话ID]` 读 Claude Code 主控会话，按「派发 → 完成通知 → 用户下一条消息」切轮次，列出跳过的关卡、漏网问题（用户打回 + 这一轮跑过却没拦住的关卡）和熔断失效，每条带 `会话ID#序号`，可接 `session_search.py --around` 看原文。认得带项目前缀的脚本（`gf_review_diff.py`）、项目自己的派发脚本（`--coder-re` / `--designer-re`）、任务书里交给执行方跑的检查，以及派发日志里的检查摘要。
+  - `SKILL.zh-CN.md` 第 6 节与 `references/memory-and-handover.md` 第 5 节写明什么时候跑。
+
+### 2026-11-24
+- **改了代码就编译**：任何代码改动都先增量编译改动模块一次，编译失败不交给用户（取代「小改动不编译」）。
+- **熔断覆盖同类行为**：同一模块同一类行为（返回 / 保存 / 刷新 / 删除）第二次出 bug 就算第 2 轮——先出状态表（页面 × 操作 → 保留 / 回滚 / 删除），用户确认后一次修全。
+- **用数据删关卡**：每次验收记「轮次 N · 发现者」，攒 1–2 周后删掉从不拦截的关卡；攒够数据前不新增流程规则。
+- **控制 SOP 体量**：AGENTS.md 设行数上限（细节挪进 skill / 规则）、每个里程碑后审计规则、`scripts/handoff_rotate.py` 让交接文件只留最近 7 天。
+- 分工表注明主控「不改业务代码」的快车道例外；踩坑表新增 2 条。
+- **适用边界与代价**：`SKILL.zh-CN.md` 新增 §9（适合/不适合、代价、局限），README 补对应小节，流程图底部加同名区块。
+- **优缺点、省 token**：README 新增两部分；`references/token-saving.md` 第 4 条改为「改了代码就编译，只看汇总」（原为「小改动不编译」）。
+
+### 2026-11-23
+- **界面设计 6 维打分表（`references/design-review.md`）**：方向稿审设计思路与 0/1 维，完整稿 / rev 按 6 维 1–10 分加权打分（0 维立意 ≤5 封顶 6 分）、内容一致性一票打回，主控只指标准与数值不出设计方案。
+- **最坏数据 UI 压测（`references/ui-stress-test.md`）**：验收前用真实极限数据压测列表 / 详情 / 表单（超长名、`<null>`、0/1/满页+1、大额/负数、长文件名、异常图片比例等），默认只读出报告，假数据绝不交付。
+- **持久记忆、历史检索与主控热接管（`references/memory-and-handover.md`）**：
+  - 唯一项目记忆 `.agents/MEMORY.md`（≤150 行、带 `[标签]`、收尾复盘闭环）+ `scripts/memory_check.py`（体检、`--match` 注入任务书、`review_diff.py` 收尾自动运行）。
+  - `scripts/session_search.py` 无 LLM 检索历史会话原话，核对过往用户拍板口径。
+  - `scripts/takeover_lead.sh` + 共用 `leader-handoff.md` 支持主控额度耗尽时平滑接管；`run_role.sh` 新增 `SOP_FORCE_FALLBACK=1`。
+- **第一性原理流程升级**：
+  - **轻 / 中 / 重三级分流**：小修走快车道、重构走标准道、大改版走重装道。
+  - **轻量级动态逻辑自检**：涉及数据解析、参数拼接、格式化、分页边界时，喊用户编译前先跑单测或命令行断言，并逐请求核对失败分支。
+  - **规则与技能定期清理（`memory_check.py --audit-rules`）**：扫描失效路径、超 300 行偏长文件与久未更新规则，防止 SOP 熵增。
+  - **连续 2 轮熔断机制**：同一阶段连续 2 轮被打回立即停手重查根因、必要时回滚或升级问用户，禁止盲派第 3 轮。
+- **中英文流程图更新（`docs/workflow*.html/.png`）**：同步全部新工具与关卡，步骤 7（提交收尾）改暖琥珀色、步骤 8（模块文档）改靛紫色，去除具体模型名，并在退回红线标注「`≤2 轮熔断`」。
+
+### 2026-11-08
+- 新增设计思路（重述需求、form 四问、方向卡、过头检查）、已上线页面改版保留骨架约定、模块文档流程及新踩坑条目。
+
+### 2026-10-31
+- 首个版本发布：模型不锁死的三角色 SOP、CLI 适配器、`scope.py` / `review_diff.py` / `design_lint.py`、单模型用法与中英文交互流程图。

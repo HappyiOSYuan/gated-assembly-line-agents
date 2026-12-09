@@ -59,7 +59,7 @@ description: 一个主控代理带两个执行代理（编码、设计）协作�
 
    验收通过时在交接文件补一行「轮次 N · 发现者」（见第 6 节「用数据删关卡」）。
 
-⑨ **收尾**：列出改动文件（新增/修改/删除）和所属 changelist/分支，用了哪些规则，编译结果，未完成项。顺手做一次复盘：把本次踩坑、用户纠偏或新约定写回 `.agents/MEMORY.md` 并跑 `scripts/memory_check.py`（`references/memory-and-handover.md`）。**提交由用户做**，主控不提交。
+⑨ **收尾**：列出改动文件（新增/修改/删除）和所属 changelist/分支，用了哪些规则，编译结果，未完成项。顺手做一次复盘：把本次踩坑、用户纠偏或新约定写回 `.agents/MEMORY.md` 并跑 `scripts/memory_check.py`（`references/memory-and-handover.md`）。如果这次改的是 SOP 本身（本 skill 的 SKILL、脚本、模板、参考文档），在 `CHANGELOG.md` 补一条带日期的记录（中英各一份）。**提交由用户做**，主控不提交。
 
 ⑩ **模块文档**（用户点名某个模块时）：模块整体验收后补一份 PRD 式总结（接口、业务逻辑、流程、已知问题）。主控出骨架，编码角色只按代码填写、注明行号，主控抽查。详见 `references/module-doc.md`。
 
