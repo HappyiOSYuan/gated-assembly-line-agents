@@ -4,6 +4,10 @@
 
 ## English
 
+### 2026-12-09 (2)
+- `gate_report.py runs`: counts, across lead sessions, how often each check script ran and how often it flagged a problem — the missing evidence for pruning gates one by one.
+- Acceptance lines can name the exact gate after a colon (`found by script:L09/diff-review`, `design-score`, `break-ui`); `stats` lists them per gate. Old lines count as before.
+
 ### 2026-12-09
 - Two ideas from pstack (cursor/plugins): **attack the premise** at the circuit breaker (after 2 failed rounds, write down and test the shared premise before re-planning), and a **rule ↔ enforcer table** (`templates/rule-enforcers.md`): on a user correction, a rule enforced only by prose counts as a repeat and gets raised to a lint or script in the same change.
 - Pitfalls: rules that stay prose; a sync script overwriting a branch's own changes.
@@ -65,6 +69,10 @@
 ---
 
 ## 中文
+
+### 2026-12-09（2）
+- `gate_report.py runs`：跨主控会话统计每个检查脚本跑了几次、几次报出问题，补上「一道一道删关卡」缺的证据。
+- 验收行的发现者可以在冒号后写具体关卡（`发现者 脚本:L09/审diff`、`设计评分`、`break-ui`），`stats` 按关卡列出；旧格式照常统计。
 
 ### 2026-12-09
 - 借鉴 pstack（cursor/plugins）两条：熔断时先**攻击前提**（连续 2 轮不过，先写下并验证两轮共同依赖的前提，再决定怎么办）；**规则 ↔ 强制手段对照表**（`templates/rule-enforcers.md`）：用户纠正时，只靠文字的规则算重犯，同一次改动里升成 lint / 脚本。
