@@ -4,6 +4,9 @@
 
 ## English
 
+### 2026-12-08 (3)
+- Workflow charts (`docs/workflow*.html/.png`) brought up to date: the coder and lead build (stale "no build by default" since 11-24), step 6 installs the lead's build with `gf_sim_verify.sh install --no-build` so the user only opens the page, coder runs show timeout / "blocked", step 7 logs "rounds · found by", commits blocked at CLI + tripwire, `gate_report.py` replaces the duplicate `design-review.md` chip.
+
 ### 2026-12-08 (2)
 - `gate_report.py stats`: "found by" now stops at the first note (`；`, `（`, `,`, ` · `…) — free-text notes were being split into dozens of fake finders and hid that the user caught issues in 14 of 35 tasks (shown as 7).
 - New finder `request` (需求): the user's taste calls and added requirements are not leaks; counted separately.
@@ -55,6 +58,9 @@
 ---
 
 ## 中文
+
+### 2026-12-08（3）
+- 流程图（`docs/workflow*.html/.png`）同步现状：编码和主控都编译（「默认不编译」自 11-24 起已过时）；第 6 步主控用 `gf_sim_verify.sh install --no-build` 装好包，用户只点页面看；编码节点写明超时终止、对不上报「受阻」；第 7 步补验收行「轮次 · 发现者」；提交由 CLI 禁止 + 事后报警；专项工具里重复的 `design-review.md` 换成 `gate_report.py`。
 
 ### 2026-12-08（2）
 - `gate_report.py stats`：「发现者」只取到第一个备注符号（`；`、`（`、`，`、` · ` 等）为止——以前备注被切成几十个假发现者，把「35 个任务里用户发现 14 个」掩盖成了 7 个。
