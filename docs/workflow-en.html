@@ -515,7 +515,7 @@ body { background: #EEF1F1; }
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">Confirm what gets committed</text>
       <text class="node-body mono" x="18" y="50">svn status / svn info</text>
-      <text class="node-body" x="18" y="66">Log rounds · found by; update memory</text>
+      <text class="node-body" x="18" y="66">Log rounds · finder:gate; update memory</text>
     </g>
 
     <!-- Step 8: module doc -->
@@ -571,13 +571,13 @@ body { background: #EEF1F1; }
       <g transform="translate(756 2356)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_image_check.py</text><text class="tool-chip-note" x="26" y="36">Images: missing, unused, no @3x</text></g>
       <g transform="translate(1099 2356)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_api_list.py</text><text class="tool-chip-note" x="26" y="36">API list; check before writing a new API class</text></g>
       <g transform="translate(70 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_route_check.py</text><text class="tool-chip-note" x="26" y="36">URL routes and Presenter identifier check</text></g>
-      <g transform="translate(413 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_lint_rules.py</text><text class="tool-chip-note" x="26" y="36">Rules L01–L14 (incl. retry &amp; double-error checks)</text></g>
+      <g transform="translate(413 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_lint_rules.py</text><text class="tool-chip-note" x="26" y="36">Rules L01–L20 (retry, double-error, Swift API, truncation)</text></g>
       <g transform="translate(756 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-cursor" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_build_summary.py</text><text class="tool-chip-note" x="26" y="36">When building: errors and new warnings only</text></g>
       <g transform="translate(1099 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_sim_verify.sh</text><text class="tool-chip-note" x="26" y="36">install --no-build (lead’s build) / shot</text></g>
       <g transform="translate(70 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">memory_check.py</text><text class="tool-chip-note" x="26" y="36">Lint MEMORY.md (≤150 lines) + --audit-rules GC</text></g>
       <g transform="translate(413 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">session_search.py</text><text class="tool-chip-note" x="26" y="36">No-LLM transcript search for past user rulings</text></g>
       <g transform="translate(756 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">takeover_lead.sh</text><text class="tool-chip-note" x="26" y="36">Backup lead handover via leader-handoff.md</text></g>
-      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">Gate stats: rounds, finders, blocked/timeout</text></g>
+      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">Gate stats: finders, script runs, rounds from logs</text></g>
     </g>
 
     <!-- Shared layer -->
@@ -614,13 +614,14 @@ body { background: #EEF1F1; }
       <text class="skill-line-name mono" x="538" y="2784">gf-break-ui</text><text class="skill-line" x="752" y="2784">Extreme-data stress test</text>
       <text class="skill-line-name mono" x="538" y="2806">gf-code-de-redundancy</text><text class="skill-line" x="752" y="2806">De-duplicate rules</text>
       <text class="skill-line-name mono" x="538" y="2828">gf-xcode-skills-policy</text><text class="skill-line" x="752" y="2828">Overall skill-selection policy</text>
-      <text class="rule-group" x="538" y="2862">Rules (26, .cursor/rules) always apply</text>
+      <text class="rule-group" x="538" y="2862">Rules (28, .cursor/rules) always apply</text>
       <text class="rule-list mono" x="538" y="2882">gf-self-review, swift-syntax-correct, oc-swift-selector</text>
       <text class="rule-list mono" x="538" y="2900">oc-swift-weakify, oc-swift-bridging-header, layout-masonry-sd</text>
-      <text class="rule-list mono" x="538" y="2918">ponytail, xcode-pbxproj-safe, third-party-pod-patch</text>
-      <text class="rule-group" x="538" y="2948">Pick by page type</text>
-      <text class="rule-list mono" x="538" y="2968">gfform-swiftui, swiftui-hosting-vc, skeleton-snapkit, viper-*</text>
-      <text class="shared-copy" x="538" y="2992">Feed review bugs into rules; prune stale ones via --audit-rules</text>
+      <text class="rule-list mono" x="538" y="2918">model-reformer-folder, ponytail, xcode-pbxproj-safe</text>
+      <text class="rule-list mono" x="538" y="2936">third-party-pod-patch</text>
+      <text class="rule-group" x="538" y="2966">Pick by page type</text>
+      <text class="rule-list mono" x="538" y="2986">gfform-swiftui, swiftui-hosting-vc, skeleton-snapkit, viper-*</text>
+      <text class="shared-copy" x="538" y="3010">Feed review bugs into rules; prune stale ones via --audit-rules</text>
 
       <rect class="support-card" x="1000" y="2614" width="452" height="418" rx="12"/>
       <text class="shared-label" x="1022" y="2643">AGENTS.md wrap-up + memory &amp; tokens</text>
@@ -631,13 +632,13 @@ body { background: #EEF1F1; }
       <text class="shared-copy" x="1022" y="2754">4  review_diff.py (+ memory_check) error = 0</text>
       <text class="shared-copy" x="1022" y="2774">5  List changed files, rules used, skips</text>
       <text class="shared-copy" x="1022" y="2794">6  No svn commit</text>
-      <text class="shared-copy" x="1022" y="2814">7  Retro: write new pitfalls into .agents/MEMORY.md</text>
+      <text class="shared-copy" x="1022" y="2814">7  Retro to MEMORY.md; on a correction, check enforcers</text>
       <text class="rule-group" x="1022" y="2846">Token saving &amp; context</text>
       <text class="shared-copy" x="1022" y="2868">Locate file:line &amp; inject tagged memory first</text>
       <text class="shared-copy" x="1022" y="2888">Big searches → script summaries; logs: tail only</text>
       <text class="shared-copy" x="1022" y="2908">One screenshot per design/UI check</text>
       <text class="shared-copy" x="1022" y="2928">One session per request; lookup via session_search</text>
-      <text class="shared-copy" x="1022" y="2948">Circuit breaker: 2 failed rounds → stop &amp; re-root-cause</text>
+      <text class="shared-copy" x="1022" y="2948">Circuit breaker: 2 failed rounds → test the premise first</text>
       <text class="shared-copy" x="1022" y="2982">.agents/MEMORY.md single source · leader-handoff.md handover</text>
     </g>
 

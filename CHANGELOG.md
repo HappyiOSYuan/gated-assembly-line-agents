@@ -4,6 +4,9 @@
 
 ## English
 
+### 2026-12-09 (4)
+- Workflow charts brought in line with today's changes: breaker tests the premise first, retro checks the rule-enforcer table, acceptance lines name the gate, `gate_report.py` chip lists finders / script runs / rounds from logs, rules 26 → 28 with `model-reformer-folder` always applied, lint L01–L20. Docs sync only.
+
 ### 2026-12-09 (3)
 - `gate_report.py rounds`: counts rounds from lead transcripts instead of self-reported acceptance lines (many were back-filled days later); `--list` shows each round beside the user's next message so leaks vs taste vs new requests are judged from the user's own words. Reply keywords extended from 50 real replies. Measurement fix only, no new process rule.
 
@@ -72,6 +75,9 @@
 ---
 
 ## 中文
+
+### 2026-12-09（4）
+- 流程图跟上今天的改动：熔断先验证前提、复盘查对照表、验收行写到关卡、`gate_report.py` 标注改为发现者 / 脚本运行 / 日志轮次、规则 26 → 28 条（总是适用加 `model-reformer-folder`）、lint 到 L20。只同步文档。
 
 ### 2026-12-09（3）
 - `gate_report.py rounds`：从主控会话日志数轮次，不靠验收行自报（不少是隔几天才补写的）；`--list` 把每一轮和用户下一句原话并排列出，照原话判断漏网 bug / 口味 / 新需求。用户回复关键词按 50 条真实回复补充。只修度量，不加流程规则。

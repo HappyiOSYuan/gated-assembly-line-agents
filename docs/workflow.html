@@ -514,7 +514,7 @@ body { background: #EEF1F1; }
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">确认提交内容</text>
       <text class="node-body mono" x="18" y="50">svn status / svn info</text>
-      <text class="node-body" x="18" y="66">补验收行（轮次·发现者），更新记忆</text>
+      <text class="node-body" x="18" y="66">补验收行（轮次·发现者:关卡），更新记忆</text>
     </g>
 
     <!-- Step 8: module doc -->
@@ -570,13 +570,13 @@ body { background: #EEF1F1; }
       <g transform="translate(756 2356)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_image_check.py</text><text class="tool-chip-note" x="26" y="36">图片资源：缺图、未使用、缺 @3x</text></g>
       <g transform="translate(1099 2356)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_api_list.py</text><text class="tool-chip-note" x="26" y="36">接口清单，写新接口类前先查</text></g>
       <g transform="translate(70 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_route_check.py</text><text class="tool-chip-note" x="26" y="36">URL 路由和 Presenter 标识检查</text></g>
-      <g transform="translate(413 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_lint_rules.py</text><text class="tool-chip-note" x="26" y="36">规则 L01–L14（含失败分支 retry/双提示检查）</text></g>
+      <g transform="translate(413 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_lint_rules.py</text><text class="tool-chip-note" x="26" y="36">规则 L01–L20（retry/双提示、Swift API 坑、截断）</text></g>
       <g transform="translate(756 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-cursor" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_build_summary.py</text><text class="tool-chip-note" x="26" y="36">要编译时用，只输出错误和新增警告</text></g>
       <g transform="translate(1099 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_sim_verify.sh</text><text class="tool-chip-note" x="26" y="36">install --no-build 装主控编好的包 / shot</text></g>
       <g transform="translate(70 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">memory_check.py</text><text class="tool-chip-note" x="26" y="36">体检 MEMORY.md（≤150行）+ --audit-rules 清理过时规则</text></g>
       <g transform="translate(413 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">session_search.py</text><text class="tool-chip-note" x="26" y="36">无 LLM 检索历史会话原话，核对过往口径</text></g>
       <g transform="translate(756 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">takeover_lead.sh</text><text class="tool-chip-note" x="26" y="36">主控额度耗尽热接管，共用 leader-handoff.md</text></g>
-      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">关卡统计：轮次、发现者、受阻/超时</text></g>
+      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">关卡统计：发现者、脚本运行、日志轮次</text></g>
     </g>
 
     <!-- Shared layer -->
@@ -613,13 +613,14 @@ body { background: #EEF1F1; }
       <text class="skill-line-name mono" x="538" y="2784">gf-break-ui</text><text class="skill-line" x="752" y="2784">极端数据压测</text>
       <text class="skill-line-name mono" x="538" y="2806">gf-code-de-redundancy</text><text class="skill-line" x="752" y="2806">规则内去冗余</text>
       <text class="skill-line-name mono" x="538" y="2828">gf-xcode-skills-policy</text><text class="skill-line" x="752" y="2828">选用哪些 skill 的总策略</text>
-      <text class="rule-group" x="538" y="2862">Rules（26 条，.cursor/rules）总是适用</text>
+      <text class="rule-group" x="538" y="2862">Rules（28 条，.cursor/rules）总是适用</text>
       <text class="rule-list mono" x="538" y="2882">gf-self-review, swift-syntax-correct, oc-swift-selector</text>
       <text class="rule-list mono" x="538" y="2900">oc-swift-weakify, oc-swift-bridging-header, layout-masonry-sd</text>
-      <text class="rule-list mono" x="538" y="2918">ponytail, xcode-pbxproj-safe, third-party-pod-patch</text>
-      <text class="rule-group" x="538" y="2948">按页面类型挑</text>
-      <text class="rule-list mono" x="538" y="2968">gfform-swiftui, swiftui-hosting-vc, skeleton-snapkit, viper-*</text>
-      <text class="shared-copy" x="538" y="2992">审出错误反哺 rule，并定期 --audit-rules 清理过时规则</text>
+      <text class="rule-list mono" x="538" y="2918">model-reformer-folder, ponytail, xcode-pbxproj-safe</text>
+      <text class="rule-list mono" x="538" y="2936">third-party-pod-patch</text>
+      <text class="rule-group" x="538" y="2966">按页面类型挑</text>
+      <text class="rule-list mono" x="538" y="2986">gfform-swiftui, swiftui-hosting-vc, skeleton-snapkit, viper-*</text>
+      <text class="shared-copy" x="538" y="3010">审出错误反哺 rule，并定期 --audit-rules 清理过时规则</text>
 
       <rect class="support-card" x="1000" y="2614" width="452" height="418" rx="12"/>
       <text class="shared-label" x="1022" y="2643">AGENTS.md 收尾清单 + 记忆与省 token</text>
@@ -630,13 +631,13 @@ body { background: #EEF1F1; }
       <text class="shared-copy" x="1022" y="2754">4  review_diff.py（含 memory_check）error = 0</text>
       <text class="shared-copy" x="1022" y="2774">5  列改动文件、用到的规则、跳过项</text>
       <text class="shared-copy" x="1022" y="2794">6  不 svn commit</text>
-      <text class="shared-copy" x="1022" y="2814">7  复盘：踩坑/新约定写回 .agents/MEMORY.md</text>
+      <text class="shared-copy" x="1022" y="2814">7  复盘写回 MEMORY.md；被纠正查对照表，重犯升 lint</text>
       <text class="rule-group" x="1022" y="2846">省 token 与上下文</text>
       <text class="shared-copy" x="1022" y="2868">派任务前先定位文件:行，按标签抄相关记忆</text>
       <text class="shared-copy" x="1022" y="2888">大搜索用脚本出摘要，日志只看末尾</text>
       <text class="shared-copy" x="1022" y="2908">设计和 UI 每次只看一张截图</text>
       <text class="shared-copy" x="1022" y="2928">一个需求一个会话，历史口径用 session_search</text>
-      <text class="shared-copy" x="1022" y="2948">连续 2 轮被打回立即熔断，重查根因或升级问用户</text>
+      <text class="shared-copy" x="1022" y="2948">连续 2 轮被打回即熔断：先写下并验证前提，再重查或问用户</text>
       <text class="shared-copy" x="1022" y="2982">.agents/MEMORY.md 唯一记忆 · leader-handoff.md 主控交接</text>
     </g>
 
