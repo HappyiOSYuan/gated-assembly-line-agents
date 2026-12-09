@@ -4,6 +4,10 @@
 
 ## English
 
+### 2026-12-08 (2)
+- `gate_report.py stats`: "found by" now stops at the first note (`；`, `（`, `,`, ` · `…) — free-text notes were being split into dozens of fake finders and hid that the user caught issues in 14 of 35 tasks (shown as 7).
+- New finder `request` (需求): the user's taste calls and added requirements are not leaks; counted separately.
+
 ### 2026-12-08
 - **Bounded executor runs** (from a first-principles pass over common agent patterns: every loop needs a limit, an explicit "unfinished" exit, real-world verification and permissions):
   - `run_role.sh` per-run timeout (`CODER_TIMEOUT_MIN` default 20, `DESIGNER_TIMEOUT_MIN` default 30, 0 = off): kills the process group, exits 124, logs "unfinished · timeout" to `leader-handoff.md`; no automatic rerun.
@@ -51,6 +55,10 @@
 ---
 
 ## 中文
+
+### 2026-12-08（2）
+- `gate_report.py stats`：「发现者」只取到第一个备注符号（`；`、`（`、`，`、` · ` 等）为止——以前备注被切成几十个假发现者，把「35 个任务里用户发现 14 个」掩盖成了 7 个。
+- 新增发现者类别「需求」：用户临时定口味、追加需求不算漏网，单独统计。
 
 ### 2026-12-08
 - **执行角色单次运行有边界**（对照常见 Agent 范式做第一性原理检查：每个循环都要有上限、明确的「未完成」出口、用真实结果验收、事前权限）：
