@@ -51,7 +51,7 @@ request → [Fast / Standard / Full] → ① locate → ② design (Full) → �
 
 ⑤ **Brief** (`templates/brief.md`): goal, scope (down to files and line numbers), which existing implementation to copy, key points, relevant entries from `.agents/MEMORY.md` (`scripts/memory_check.py --match`), what not to do, wrap-up commands. A good brief lets the coder start without exploring the project. See section 5.
 
-⑥ **Code**: `scope.py start <task>` → `run_role.sh coder -f brief.md` → `scope.py end <task>`. Launch it with the lead agent's own background-task feature (visible in the terminal, notifies on completion) — **never** detach it with `( cmd & )` or nohup. Queue tasks serially; never run two coding tasks in the same working copy at once.
+⑥ **Code**: `scope.py start <task>` → `run_role.sh coder -f brief.md` → `scope.py end <task>`. Launch it with the lead agent's own background-task feature (visible in the terminal, notifies on completion) — **never** detach it with `( cmd & )` or nohup. Queue tasks serially; never run two coding tasks in the same working copy at once. Every run is bounded: past `CODER_TIMEOUT_MIN` / `DESIGNER_TIMEOUT_MIN` it is killed, exits 124 and logs "unfinished · timeout" to `leader-handoff.md` — split the brief or find where it hung, don't just rerun. If the repo gained a commit or push during the run, it exits 3 (the executor must never commit). The report's first line is a status: done / partial / **blocked**. Blocked means the brief didn't match the code — go back to ① and fix the brief; it does not count as a review round. Blocked, partial, timeout and unauthorized-commit runs are logged to the handoff file automatically and counted by `gate_report.py stats` — many blocked runs are the evidence that briefs need an independent check.
 
 ⑦ **Review**: run `scripts/review_diff.py [paths]` first, then read only the flagged lines and the key logic (`references/review-checklist.md`). Focus on: lost content and error-branch parity (compare against the **original** version, not an intermediate one), out-of-scope edits, loading/empty/error states, and whether new files were added to version control and the build. For data parsing, parameter building, formatting or pagination changes, verify a lightweight unit test / CLI logic check before asking the user to build. Before acceptance on rewritten lists, details or forms, run a worst-case data stress test (`references/ui-stress-test.md`). Recurring bugs found in review should also be fed back into project rules or `.agents/MEMORY.md`.
 
@@ -149,7 +149,7 @@ Cost: in mode B the reviewer is the author and is likely to miss its own mistake
 | Path | Purpose |
 |---|---|
 | `config.example.sh` | Role → adapter / model / fallback models / folders |
-| `scripts/run_role.sh` | Launch the coder or designer; auto-falls back to the next model when quota runs out; `--probe` health check |
+| `scripts/run_role.sh` | Launch the coder or designer; auto-falls back to the next model when quota runs out; per-run timeout; flags commits/pushes made during the run; `--probe` health check |
 | `scripts/adapters/*.sh` | How to call each CLI and how to recognise its quota errors |
 | `scripts/scope.py` | Snapshot before/after a task; put this task's changes on a changelist (svn) or list them (git) |
 | `scripts/review_diff.py` | Diff pre-review: change counts, untracked new files, debug leftovers, out-of-scope files, pluggable project rules, automatic memory check |

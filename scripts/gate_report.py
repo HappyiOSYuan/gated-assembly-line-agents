@@ -49,6 +49,8 @@ FINDER_ALIASES = {
 CANON_FINDERS = ["脚本", "审diff", "编译"]
 ACCEPT_ROW = re.compile(r"(?:轮次|rounds)\s*(\d+|\?)\s*[·・|,，]\s*(?:发现者|found by)\s*(.+)$", re.I)
 DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
+RUN_EVENTS = [("受阻", re.compile(r"\[run_role\].*受阻")), ("部分完成", re.compile(r"\[run_role\].*部分完成")),
+              ("超时", re.compile(r"\[run_role\].*timeout")), ("越权提交", re.compile(r"\[run_role\].*越权"))]
 
 
 def sop_home():
@@ -61,11 +63,18 @@ def cmd_stats(a):
     if a.archive:
         files.append(os.path.join(os.path.dirname(path), "leader-handoff-archive.md"))
     rows = []
+    events = collections.Counter()
     for f in files:
         if not os.path.exists(f):
             continue
         with open(f, encoding="utf-8", errors="replace") as fh:
             for line in fh:
+                d0 = DATE_RE.search(line)
+                if "[run_role]" in line and not (a.since and d0 and d0.group(1) < a.since):
+                    for name, rx in RUN_EVENTS:
+                        if rx.search(line):
+                            events[name] += 1
+                            break
                 m = ACCEPT_ROW.search(line.strip())
                 if not m:
                     continue
@@ -75,6 +84,13 @@ def cmd_stats(a):
                     continue
                 finders = [x.strip().lower() for x in re.split(r"[/、,，+\s]+", m.group(2)) if x.strip()]
                 rows.append((date, m.group(1), {FINDER_ALIASES.get(x, x) for x in finders}))
+    if events:
+        print("执行角色异常结束（run_role.sh 自动记录）：" + " · ".join(f"{k} {events[k]}" for k, _ in RUN_EVENTS if events[k]))
+        if events["受阻"]:
+            print("  受阻 = 任务书和代码对不上：多了就说明该给任务书加一道独立检查（派发前用干净上下文挑错）")
+        if events["越权提交"]:
+            print("  越权提交：查是不是执行角色干的（用户自己同时提交也会触发），是就在 CLI 层补 deny")
+        print()
     if not rows:
         print(f"没找到验收行（{path}）。验收时补「· 验收 · 轮次 N · 发现者 …」，攒 1–2 周再跑。")
         return 0

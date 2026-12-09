@@ -20,7 +20,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 |---|---|
 | `SKILL.md` | The SOP the lead agent follows (English); Chinese: `SKILL.zh-CN.md` |
 | `config.example.sh` | Role → adapter / model / fallback models |
-| `scripts/run_role.sh` | Run the coder or designer; auto-falls back to the next model when quota runs out; `--probe` health check |
+| `scripts/run_role.sh` | Run the coder or designer; auto-falls back to the next model when quota runs out; per-run timeout; flags commits/pushes made during the run; `--probe` health check |
 | `scripts/adapters/` | One small file per CLI: `cursor-agent`, `codex`, `claude`, `agy`, `aider` |
 | `scripts/scope.py` | Snapshot before/after a task and collect only *this* task's changes (git file list or svn changelist) |
 | `scripts/review_diff.py` | Diff pre-review: changed files, untracked files, out-of-scope files, debug leftovers, pluggable project rules, automatic memory check |
