@@ -26,6 +26,14 @@
      每条带 `会话ID#序号`，可直接用 session_search.py --session <ID> --around <序号> 看上下文。
      项目给脚本加了前缀（gf_review_diff.py）也能认；自家派发脚本用 --coder-re / --designer-re 指定。
 
+  3) runs —— 跨会话统计每个检查脚本跑了几次、几次报出问题（零拦截 + 高成本 = 删的候选）
+     python3 -I gate_report.py runs [--project SUBSTR ...] [--since YYYY-MM-DD] [--tools-re 正则] [--flag-re 正则]
+     「报出问题」= 退出码非 0，或输出匹配 --flag-re（默认 error≥1 / BUILD FAILED / FAILED）。
+     命令只读脚本（cat / grep / sed 等）不算跑过。拿不准的用 --samples 看原文。
+
+  验收行的发现者可以写到具体关卡：`发现者 脚本:L09/审diff`、`脚本:design_lint`、`设计评分`、`break-ui`。
+  冒号前是大类（统计照旧），冒号后是细项（stats 另列「按关卡」）。
+
 限制：只认 Claude Code 的会话格式（~/.claude/projects/*/*.jsonl）；用户「打回 / 验收」靠关键词判断，
 结论当线索看，拿不准的回原文核对。
 """
@@ -83,9 +91,15 @@ def cmd_stats(a):
                 date = d.group(1) if d else ""
                 if a.since and date and date < a.since:
                     continue
-                who = re.split(r"[；;（(，,。：:]| · ", m.group(2), maxsplit=1)[0].replace("*", "")
-                finders = [x.strip().lower() for x in re.split(r"[/、+\s]+", who) if x.strip()]
-                rows.append((date, m.group(1), {FINDER_ALIASES.get(x, x) for x in finders}))
+                who = re.split(r"[；;（(，,。]| · |[：:]\s", m.group(2), maxsplit=1)[0].replace("*", "")
+                cats, det = set(), set()
+                for tok in (x.strip() for x in re.split(r"[/、+\s]+", who) if x.strip()):
+                    cat, _, sub = tok.replace("：", ":").partition(":")
+                    cat = FINDER_ALIASES.get(cat.lower(), cat.lower())
+                    cats.add(cat)
+                    if sub and len(sub) <= 24 and cat not in ("用户", "需求", "无", "?"):
+                        det.add(f"{cat}:{sub}")
+                rows.append((date, m.group(1), cats, det))
     if events:
         print("执行角色异常结束（run_role.sh 自动记录）：" + " · ".join(f"{k} {events[k]}" for k, _ in RUN_EVENTS if events[k]))
         if events["受阻"]:
@@ -98,10 +112,11 @@ def cmd_stats(a):
         return 0
 
     n = len(rows)
-    dates = sorted(d for d, _, _ in rows if d)
-    rounds = [int(r) for _, r, _ in rows if r.isdigit()]
+    dates = sorted(d for d, _, _, _ in rows if d)
+    rounds = [int(r) for _, r, _, _ in rows if r.isdigit()]
     dist = collections.Counter(min(r, 4) for r in rounds)
-    caught = collections.Counter(f for _, _, fs in rows for f in fs)
+    caught = collections.Counter(f for _, _, fs, _ in rows for f in fs)
+    detail = collections.Counter(x for _, _, _, ds in rows for x in ds)
     print(f"验收 {n} 个任务（{dates[0] if dates else '?'} ~ {dates[-1] if dates else '?'}）")
     if rounds:
         avg = sum(rounds) / len(rounds)
@@ -115,6 +130,12 @@ def cmd_stats(a):
         print(f"  {g:<6} {caught.get(g, 0)}")
     if caught.get("?"):
         print(f"  ?      {caught['?']}（没记清）")
+    if detail:
+        print("\n按关卡（发现者写了「大类:关卡」的）：")
+        for k, v in detail.most_common():
+            print(f"  {k:<24} {v}")
+    else:
+        print("\n还没有写到具体关卡的验收行（例：`发现者 脚本:L09/审diff`），删关卡要靠 `runs` 看跑了几次。")
 
     print("\n结论：")
     never = [g for g in CANON_FINDERS if not caught.get(g)]
@@ -482,6 +503,86 @@ def cmd_session(a):
     return 1 if has_error else 0
 
 
+# ======================= runs =======================
+
+RUN_TOOL = re.compile(r"(?:^|[\s/])([\w.-]+\.(?:py|sh))\b")
+RUN_FLAG = r"\berror[:\s]+[1-9]|BUILD FAILED|\bFAILED\b|编译失败"
+
+
+def cmd_runs(a):
+    base = os.path.expanduser("~/.claude/projects")
+    projs = [p.lower() for p in (a.project or [default_project_hint()])]
+    dirs = [d for d in glob.glob(os.path.join(base, "*")) if os.path.isdir(d)
+            and any(p in os.path.basename(d).lower() for p in projs)]
+    since = a.since or ""
+    tools_re = re.compile(a.tools_re) if a.tools_re else None
+    flag_re = re.compile(a.flag_re or RUN_FLAG, re.M)
+    runs, flagged = collections.Counter(), collections.Counter()
+    sess = collections.defaultdict(set)
+    samples = collections.defaultdict(list)
+    n_files = 0
+    for d in dirs:
+        for f in glob.glob(os.path.join(d, "*.jsonl")):
+            pending, used = {}, False
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    try:
+                        o = json.loads(line)
+                    except ValueError:
+                        continue
+                    ts = (o.get("timestamp") or "")[:10]
+                    if since and ts and ts < since:
+                        continue
+                    content = (o.get("message") or {}).get("content")
+                    if not isinstance(content, list):
+                        continue
+                    for b in content:
+                        if not isinstance(b, dict):
+                            continue
+                        if b.get("type") == "tool_use" and b.get("name") == "Bash":
+                            cmd = (b.get("input") or {}).get("command", "")
+                            names = set()
+                            for seg in heads(cmd):
+                                m = RUN_TOOL.search(seg.split()[0] if seg.split() else "")
+                                if m and (not tools_re or tools_re.search(m.group(1))):
+                                    names.add(m.group(1))
+                            if names:
+                                pending[b.get("id")] = names
+                        elif b.get("type") == "tool_result" and b.get("tool_use_id") in pending:
+                            names = pending.pop(b.get("tool_use_id"))
+                            body = text_of(b.get("content")) if not isinstance(b.get("content"), str) else b["content"]
+                            bad = bool(b.get("is_error")) or bool(flag_re.search(body or ""))
+                            used = True
+                            for t in names:
+                                runs[t] += 1
+                                sess[t].add(os.path.basename(f)[:8])
+                                if bad:
+                                    flagged[t] += 1
+                                    if len(samples[t]) < a.samples:
+                                        samples[t].append(f"{os.path.basename(f)[:8]}  " + " | ".join(
+                                            x.strip() for x in (body or "").splitlines() if x.strip())[:200])
+            n_files += used
+    if not runs:
+        print(f"没找到检查脚本的运行记录（项目 {', '.join(projs)}{'，自 ' + since if since else ''}）。")
+        return 0
+    print(f"{n_files} 个会话{'（自 ' + since + '）' if since else ''}；项目：{', '.join(os.path.basename(d) for d in dirs)}")
+    print(f"{'脚本':<28}{'跑了':>6}{'报出问题':>10}{'会话数':>8}")
+    for t, n in runs.most_common(a.limit):
+        print(f"{t:<30}{n:>6}{flagged[t]:>10}{len(sess[t]):>8}")
+    zero = [t for t, n in runs.items() if n >= 10 and not flagged[t]]
+    if zero:
+        print("\n跑了 ≥10 次、一次没报过问题：" + "、".join(sorted(zero)))
+        print("  派发 / 辅助脚本本来不会「报出问题」，只看关卡类（审查、lint、编译、自检）。")
+        print("  关卡零报出也不等于没用（执行方可能读了规则提前避开）：几乎零成本的留着，花时间 / token 的交用户定。")
+    if a.samples:
+        for t in sorted(samples):
+            print(f"\n## {t}")
+            for x in samples[t]:
+                print("   " + x)
+    print("\n注意：「报出问题」按退出码和关键词判断，含工具自身故障（锁、参数错）；删之前用 --samples 核对。")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="mode")
@@ -497,7 +598,16 @@ def main():
     se.add_argument("--coder-re", help="项目自己的编码派发脚本名正则（run_role.sh coder 之外），如 gf_cursor")
     se.add_argument("--designer-re", help="项目自己的设计派发脚本名正则，如 gf_gemini")
     se.add_argument("--json", action="store_true")
+    ru = sub.add_parser("runs", help="跨会话统计检查脚本跑了几次、几次报出问题")
+    ru.add_argument("--project", action="append", help="项目目录名子串（可多次；默认取当前工作区目录名）")
+    ru.add_argument("--since", help="只看该日期及之后（YYYY-MM-DD）")
+    ru.add_argument("--tools-re", help="只统计脚本名匹配这个正则的，如 'review_diff|design_lint|build'")
+    ru.add_argument("--flag-re", help=f"输出里算「报出问题」的正则（默认 {RUN_FLAG}）")
+    ru.add_argument("--limit", type=int, default=30)
+    ru.add_argument("--samples", type=int, default=0, help="每个脚本列几条报出问题的原文")
     a = ap.parse_args()
+    if a.mode == "runs":
+        return cmd_runs(a)
     if a.mode == "stats":
         return cmd_stats(a)
     if a.mode == "session":
