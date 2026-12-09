@@ -150,6 +150,73 @@
     .header-row { align-items: stretch; flex-direction: column; gap: 16px; }
     .tool-toggle { align-self: flex-start; }
   }
+
+  /* ---- C2: 颜色 = 谁做，线型 = 往哪走 ---- */
+html:root:not([data-theme="none"]) {
+  color-scheme: light;
+  --primary:#1F9E91; --primary-strong:#137a70; --primary-soft:#e6f6f4;
+  --warn:#DC2626; --warn-soft:#fff3f1;
+  --ink:#14211f; --muted:#3f4f4d; --surface:#ffffff; --surface-2:#f2f4f4; --lane:#fafafa;
+  --line:#d9e0df; --shadow:0 18px 50px rgba(20,33,31,.10); --grid:transparent;
+}
+body { background: #EEF1F1; }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin:12px 0 0; font-size:13px; color:#3f4f4d; }
+.legend span { display:inline-flex; align-items:center; gap:8px; }
+.legend span::before { content:""; display:inline-block; }
+.lg-who::before { width:46px; height:12px; border-radius:3px; background:linear-gradient(90deg,#8A7F70 0 25%,#1F9E91 25% 50%,#7A5AF0 50% 75%,#3B6FE0 75%); }
+.lg-go::before { width:30px; height:0; border-top:2.5px solid #334155; }
+.lg-back::before { width:30px; height:0; border-top:2.5px dashed #DC2626; }
+.lg-gate::before { width:12px; height:12px; border:2px solid #334155; transform:rotate(45deg); margin:0 3px; }
+/* 泳道：底色 + 实色表头 */
+.board .lane { stroke: none; }
+.board .lane[x="24"] { fill: #F6F4F0; }
+.board .lane[x="386"] { fill: #E9F7F5; }
+.board .lane[x="748"] { fill: #F2EEFE; }
+.board .lane[x="1110"] { fill: #EAF0FE; }
+.board .lane-head[d^="M39 "] { fill: #8A7F70; }
+.board .lane-head[d^="M401 "] { fill: #1F9E91; }
+.board .lane-head[d^="M763 "] { fill: #7A5AF0; }
+.board .lane-head[d^="M1125"] { fill: #3B6FE0; }
+
+.board .lane-accent { fill: transparent; }
+.board .role-title { fill: #fff; font-size: 21px; }
+.board .role-sub { fill: rgba(255,255,255,.93); font-size: 12.5px; }
+/* 颜色 = 谁做：节点、序号、菱形都用所在泳道的颜色 */
+.board .node, .board .node-design, .board .node-code, .board .node-commit, .board .node-doc { fill:#fff; stroke-width:2; filter: drop-shadow(0 3px 8px rgba(20,33,31,.08)); }
+.board .who-user > rect:first-of-type { stroke: #8A7F70; }
+.board .who-user > circle[class^="badge"] { fill: #8A7F70; }
+.board path.who-user { stroke: #8A7F70; stroke-width: 2.2; fill: #fff; }
+.board .who-lead > rect:first-of-type { stroke: #1F9E91; }
+.board .who-lead > circle[class^="badge"] { fill: #1F9E91; }
+.board path.who-lead { stroke: #1F9E91; stroke-width: 2.2; fill: #fff; }
+.board .who-designer > rect:first-of-type { stroke: #7A5AF0; }
+.board .who-designer > circle[class^="badge"] { fill: #7A5AF0; }
+.board path.who-designer { stroke: #7A5AF0; stroke-width: 2.2; fill: #fff; }
+.board .who-coder > rect:first-of-type { stroke: #3B6FE0; }
+.board .who-coder > circle[class^="badge"] { fill: #3B6FE0; }
+.board path.who-coder { stroke: #3B6FE0; stroke-width: 2.2; fill: #fff; }
+
+/* 线型 = 往哪走：前进统一深色实线，退回加粗红色虚线 */
+.board .flow, .board .flow-code, .board .flow-commit, .board .flow-doc { stroke: #334155; stroke-width: 2.2; }
+#arrow path, #arrow-code path, #arrow-commit path, #arrow-doc path { fill: #334155; }
+.board .flow-return { stroke: #DC2626; stroke-width: 2.6; stroke-dasharray: 8 6; }
+#arrow-return path { fill: #DC2626; }
+.board .edge-label { fill: #334155; font-size: 11.5px; }
+.board .edge-label-warn { fill: #B91C1C; font-size: 11.5px; font-weight: 800; }
+.board .edge-label-bg { stroke: #CBD5E1; }
+/* 阶段标签更醒目 */
+.board .section-label { fill: #14211f; font-size: 15px; font-weight: 800; letter-spacing: .06em; }
+.board .divider { stroke: #94A3A0; stroke-width: 1.2; stroke-dasharray: 6 6; }
+.board .decision-text { font-size: 13.5px; }
+/* 字号 */
+.board .node-title { font-size: 14.5px; }
+.board .node-body { font-size: 12.5px; fill: #3f4f4d; }
+.board .tool-chip { fill: #fff; }
+.board .tool-chip-text { font-size: 10.5px; }
+.board .tool-chip-note { font-size: 9.5px; }
+.board .mini-tool-chip { fill: #f2f4f4; stroke: none; }
+.board .mini-tool-text { font-size: 9px; }
+.board .shared-copy, .board .skill-line { font-size: 12px; }
 </style>
 
 <header>
@@ -161,6 +228,7 @@
     </button>
   </div>
   <p class="lede">按风险分流：快车道直修 · 标准道跳过设计 · 重装道走完整方向门 → 开发、逻辑自检、验收、提交</p>
+  <p class="legend"><span class="lg-who">颜色 = 谁做</span><span class="lg-go">实线箭头 = 往下走</span><span class="lg-back">红色虚线 = 不通过，退回（≤2 轮熔断）</span><span class="lg-gate">菱形 = 关卡</span></p>
 </header>
 
 <main class="scroll-shell" aria-label="可横向滚动的协作流程图">
@@ -216,17 +284,17 @@
     </g>
 
     <line class="divider" x1="24" y1="150" x2="1476" y2="150"/>
-    <text class="section-label" x="44" y="174">草稿与设计</text>
+    <text class="section-label" x="44" y="174">01  草稿与设计</text>
 
     <!-- Step 1: draft in -->
-    <g transform="translate(48 194)">
+    <g class="who-user" transform="translate(48 194)">
       <rect class="node" width="276" height="72" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">1</text>
       <text class="node-title" x="44" y="26">给草稿图和要求</text>
       <text class="node-body" x="18" y="51">草稿图、改版范围、验收预期</text>
     </g>
     <path class="flow" d="M324 230 H430"/>
-    <g transform="translate(430 184)">
+    <g class="who-lead" transform="translate(430 184)">
       <rect class="node" width="270" height="106" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">1</text>
       <text class="node-title" x="44" y="26">整理设计输入</text>
@@ -241,7 +309,7 @@
 
     <!-- Step 2: brief, 设计AI, review -->
     <path class="flow" d="M565 290 V324"/>
-    <g transform="translate(430 324)">
+    <g class="who-lead" transform="translate(430 324)">
       <rect class="node-design" width="270" height="138" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">2</text>
       <text class="node-title" x="44" y="26">写设计 brief</text>
@@ -252,7 +320,7 @@
       <text class="node-body" x="18" y="120">只写用户原话和事实，不给设计点子</text>
     </g>
     <path class="flow" d="M700 384 H776"/>
-    <g transform="translate(776 324)">
+    <g class="who-designer" transform="translate(776 324)">
       <rect class="node-design" width="286" height="202" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">2</text>
       <text class="node-title" x="44" y="26">出 HTML + handoff.md</text>
@@ -268,7 +336,7 @@
       </g>
     </g>
     <path class="flow" d="M919 526 V590 H700"/>
-    <g transform="translate(430 540)">
+    <g class="who-lead" transform="translate(430 540)">
       <rect class="node-design" width="270" height="114" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">2</text>
       <text class="node-title" x="44" y="26">审稿与打分</text>
@@ -282,7 +350,7 @@
     </g>
 
     <path class="flow" d="M565 654 V666"/>
-    <path class="decision" d="M565 666 L630 694 L565 722 L500 694 Z"/>
+    <path class="decision who-lead" d="M565 666 L630 694 L565 722 L500 694 Z"/>
     <text class="decision-text" x="565" y="694">合规？</text>
     <path class="flow-return" d="M630 694 H1030 V526"/>
     <g transform="translate(724 682)"><rect class="edge-label-bg" width="194" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">不合规，--rev 退回（≤2 轮熔断）</text></g>
@@ -290,19 +358,19 @@
     <g transform="translate(360 683)"><rect class="edge-label-bg" width="102" height="22" rx="11"/><text class="edge-label" x="11" y="15">合规，交用户看</text></g>
 
     <!-- Step 3: direction gate -->
-    <g transform="translate(48 656)">
+    <g class="who-user" transform="translate(48 656)">
       <rect class="node-design" width="276" height="76" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">3</text>
       <text class="node-title" x="44" y="26">看稿</text>
       <text class="node-body" x="18" y="52">看 大脑AI 交来的画板截图</text>
     </g>
     <path class="flow" d="M186 732 V772"/>
-    <path class="decision" d="M186 772 L251 800 L186 828 L121 800 Z"/>
+    <path class="decision who-user" d="M186 772 L251 800 L186 828 L121 800 Z"/>
     <text class="decision-text" x="186" y="800">看稿结论</text>
 
     <path class="flow" d="M251 800 H430"/>
     <g transform="translate(306 789)"><rect class="edge-label-bg" width="68" height="22" rx="11"/><text class="edge-label" x="11" y="15">选定方向</text></g>
-    <g transform="translate(430 762)">
+    <g class="who-lead" transform="translate(430 762)">
       <rect class="node-design" width="270" height="76" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">3</text>
       <text class="node-title" x="44" y="26">记下用户原话</text>
@@ -317,13 +385,13 @@
 
     <!-- Development -->
     <line class="divider" x1="24" y1="880" x2="1476" y2="880"/>
-    <text class="section-label" x="44" y="904">开发</text>
+    <text class="section-label" x="44" y="904">02  开发</text>
     <text class="lane-note" x="770" y="1200">开发和验收阶段不参与</text>
 
     <path class="flow-code" d="M186 828 V960 H430"/>
     <g transform="translate(240 949)"><rect class="edge-label-bg" width="125" height="22" rx="11"/><text class="edge-label" x="11" y="15">定稿，handoff 输入</text></g>
 
-    <g transform="translate(430 920)">
+    <g class="who-lead" transform="translate(430 920)">
       <rect class="node-code" width="270" height="150" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">4</text>
       <text class="node-title" x="44" y="26">开任务范围，写任务书</text>
@@ -337,7 +405,7 @@
       </g>
     </g>
     <path class="flow-code" d="M700 990 H1138"/>
-    <g transform="translate(1138 910)">
+    <g class="who-coder" transform="translate(1138 910)">
       <rect class="node-code" width="310" height="168" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">4</text>
       <text class="node-title" x="44" y="26">按任务书改代码</text>
@@ -354,7 +422,7 @@
 
     <!-- Step 5: review -->
     <path class="flow-code" d="M1138 1060 H1100 V1140 H700"/>
-    <g transform="translate(430 1090)">
+    <g class="who-lead" transform="translate(430 1090)">
       <rect class="node-code" width="270" height="126" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">5</text>
       <text class="node-title" x="44" y="26">收范围，审 diff</text>
@@ -368,18 +436,18 @@
       <g transform="translate(151 -12)"><rect class="audit-badge" width="111" height="24" rx="12"/><text class="audit-badge-text" x="10" y="16">↓ 沉淀到 Rules</text></g>
     </g>
     <path class="flow-code" d="M565 1216 V1240"/>
-    <path class="decision-code" d="M565 1240 L630 1268 L565 1296 L500 1268 Z"/>
+    <path class="decision-code who-lead" d="M565 1240 L630 1268 L565 1296 L500 1268 Z"/>
     <text class="decision-text" x="565" y="1268">审核通过？</text>
     <path class="flow-return" d="M630 1268 H1300 V1078"/>
     <g transform="translate(760 1256)"><rect class="edge-label-bg" width="204" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">不通过，带问题退回（≤2 轮熔断）</text></g>
 
     <!-- Step 6: simulator check -->
     <line class="divider" x1="24" y1="1340" x2="1476" y2="1340"/>
-    <text class="section-label" x="44" y="1364">验收与提交</text>
+    <text class="section-label" x="44" y="1364">03  验收与提交</text>
     <path class="flow-code" d="M565 1296 V1380"/>
     <g transform="translate(543 1306)"><rect class="edge-label-bg" width="45" height="22" rx="11"/><text class="edge-label" x="11" y="15">通过</text></g>
 
-    <g transform="translate(430 1380)">
+    <g class="who-lead" transform="translate(430 1380)">
       <rect class="node-code" width="270" height="76" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">告诉用户打开哪个页面</text>
@@ -387,7 +455,7 @@
       <text class="node-body" x="18" y="66">编译通过后 install --no-build 装好启动</text>
     </g>
     <path class="flow-code" d="M430 1418 H324"/>
-    <g transform="translate(48 1384)">
+    <g class="who-user" transform="translate(48 1384)">
       <rect class="node-code" width="276" height="96" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">打开页面看效果</text>
@@ -395,7 +463,7 @@
       <text class="node-body" x="18" y="72">点到页面后回复「打开了」</text>
     </g>
     <path class="flow-code" d="M186 1480 V1550 H430"/>
-    <g transform="translate(430 1500)">
+    <g class="who-lead" transform="translate(430 1500)">
       <rect class="node-code" width="270" height="130" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">核对新包，截一张图</text>
@@ -408,11 +476,11 @@
       </g>
     </g>
     <path class="flow-code" d="M565 1630 V1642"/>
-    <path class="decision-code" d="M565 1642 L630 1670 L565 1698 L500 1670 Z"/>
+    <path class="decision-code who-lead" d="M565 1642 L630 1670 L565 1698 L500 1670 Z"/>
     <text class="decision-text" x="565" y="1670">和定稿一致？</text>
     <path class="flow-return" d="M630 1670 H1293 V1600"/>
     <g transform="translate(765 1658)"><rect class="edge-label-bg" width="188" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">不一致，退回修改（≤2 轮熔断）</text></g>
-    <g transform="translate(1138 1500)">
+    <g class="who-coder" transform="translate(1138 1500)">
       <rect class="node-code" width="310" height="100" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">按截图修</text>
@@ -425,7 +493,7 @@
     <!-- Step 7: commit -->
     <path class="flow-commit" d="M565 1698 V1730"/>
     <g transform="translate(543 1703)"><rect class="edge-label-bg" width="45" height="22" rx="11"/><text class="edge-label" x="11" y="15">一致</text></g>
-    <g transform="translate(430 1730)">
+    <g class="who-lead" transform="translate(430 1730)">
       <rect class="node-commit" width="270" height="90" rx="12"/>
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">收尾，列出改动文件</text>
@@ -433,7 +501,7 @@
       <text class="node-body" x="18" y="72">写明还有哪些别的 changelist</text>
     </g>
     <path class="flow-commit" d="M430 1775 H324"/>
-    <g transform="translate(48 1730)">
+    <g class="who-user" transform="translate(48 1730)">
       <rect class="node-commit" width="276" height="90" rx="12"/>
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">Cornerstone 提交</text>
@@ -441,7 +509,7 @@
       <text class="node-body" x="18" y="72">代理不 commit（CLI 禁止 + 事后报警）</text>
     </g>
     <path class="flow-commit" d="M186 1820 V1888 H430"/>
-    <g transform="translate(430 1850)">
+    <g class="who-lead" transform="translate(430 1850)">
       <rect class="node-commit" width="270" height="76" rx="12"/>
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">确认提交内容</text>
@@ -451,12 +519,12 @@
 
     <!-- Step 8: module doc -->
     <line class="divider" x1="24" y1="1956" x2="1476" y2="1956"/>
-    <text class="section-label" x="44" y="1980">模块文档</text>
+    <text class="section-label" x="44" y="1980">04  模块文档</text>
 
     <path class="flow-doc" d="M565 1926 V1956 H186 V2006"/>
     <g transform="translate(320 1945)"><rect class="edge-label-bg" width="102" height="22" rx="11"/><text class="edge-label" x="11" y="15">若点名文档</text></g>
 
-    <g transform="translate(48 2006)">
+    <g class="who-user" transform="translate(48 2006)">
       <rect class="node-doc" width="276" height="84" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">点名一个模块</text>
@@ -464,7 +532,7 @@
       <text class="node-body" x="18" y="70">只在用户点名时做，不主动补写</text>
     </g>
     <path class="flow-doc" d="M324 2048 H430"/>
-    <g transform="translate(430 1996)">
+    <g class="who-lead" transform="translate(430 1996)">
       <rect class="node-doc" width="270" height="104" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">生成骨架</text>
@@ -475,7 +543,7 @@
       </g>
     </g>
     <path class="flow-doc" d="M700 2048 H1138"/>
-    <g transform="translate(1138 1986)">
+    <g class="who-coder" transform="translate(1138 1986)">
       <rect class="node-doc" width="310" height="124" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">按骨架填 TODO</text>
@@ -484,7 +552,7 @@
       <text class="node-body" x="18" y="90">看不出来写「待确认」</text>
     </g>
     <path class="flow-doc" d="M1138 2080 H1100 V2175 H700"/>
-    <g transform="translate(430 2130)">
+    <g class="who-lead" transform="translate(430 2130)">
       <rect class="node-doc" width="270" height="90" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">抽查并生成查阅网页</text>
