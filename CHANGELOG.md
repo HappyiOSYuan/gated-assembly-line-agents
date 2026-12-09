@@ -4,6 +4,9 @@
 
 ## English
 
+### 2026-12-09 (3)
+- `gate_report.py rounds`: counts rounds from lead transcripts instead of self-reported acceptance lines (many were back-filled days later); `--list` shows each round beside the user's next message so leaks vs taste vs new requests are judged from the user's own words. Reply keywords extended from 50 real replies. Measurement fix only, no new process rule.
+
 ### 2026-12-09 (2)
 - `gate_report.py runs`: counts, across lead sessions, how often each check script ran and how often it flagged a problem — the missing evidence for pruning gates one by one.
 - Acceptance lines can name the exact gate after a colon (`found by script:L09/diff-review`, `design-score`, `break-ui`); `stats` lists them per gate. Old lines count as before.
@@ -69,6 +72,9 @@
 ---
 
 ## 中文
+
+### 2026-12-09（3）
+- `gate_report.py rounds`：从主控会话日志数轮次，不靠验收行自报（不少是隔几天才补写的）；`--list` 把每一轮和用户下一句原话并排列出，照原话判断漏网 bug / 口味 / 新需求。用户回复关键词按 50 条真实回复补充。只修度量，不加流程规则。
 
 ### 2026-12-09（2）
 - `gate_report.py runs`：跨主控会话统计每个检查脚本跑了几次、几次报出问题，补上「一道一道删关卡」缺的证据。
