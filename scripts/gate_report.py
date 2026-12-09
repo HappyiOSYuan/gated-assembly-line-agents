@@ -45,6 +45,7 @@ FINDER_ALIASES = {
     "diff-review": "审diff", "review": "审diff", "审diff": "审diff",
     "build": "编译", "compile": "编译", "编译": "编译",
     "user": "用户", "用户": "用户",
+    "需求": "需求", "request": "需求", "taste": "需求", "无": "无", "none": "无",
 }
 CANON_FINDERS = ["脚本", "审diff", "编译"]
 ACCEPT_ROW = re.compile(r"(?:轮次|rounds)\s*(\d+|\?)\s*[·・|,，]\s*(?:发现者|found by)\s*(.+)$", re.I)
@@ -82,7 +83,8 @@ def cmd_stats(a):
                 date = d.group(1) if d else ""
                 if a.since and date and date < a.since:
                     continue
-                finders = [x.strip().lower() for x in re.split(r"[/、,，+\s]+", m.group(2)) if x.strip()]
+                who = re.split(r"[；;（(，,。：:]| · ", m.group(2), maxsplit=1)[0].replace("*", "")
+                finders = [x.strip().lower() for x in re.split(r"[/、+\s]+", who) if x.strip()]
                 rows.append((date, m.group(1), {FINDER_ALIASES.get(x, x) for x in finders}))
     if events:
         print("执行角色异常结束（run_role.sh 自动记录）：" + " · ".join(f"{k} {events[k]}" for k, _ in RUN_EVENTS if events[k]))
@@ -107,6 +109,9 @@ def cmd_stats(a):
         print(f"一次通过率 {dist[1] / len(rounds):.0%}")
     print("\n发现者（一个任务里出现过就记 1 次）：")
     for g in CANON_FINDERS + ["用户"] + sorted(k for k in caught if k not in CANON_FINDERS + ["用户", "?"]):
+        if g == "需求":
+            print(f"  {g:<6} {caught.get(g, 0)}（用户定口味 / 追加需求，不算漏网）")
+            continue
         print(f"  {g:<6} {caught.get(g, 0)}")
     if caught.get("?"):
         print(f"  ?      {caught['?']}（没记清）")
