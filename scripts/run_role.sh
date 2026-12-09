@@ -14,6 +14,11 @@
 #     结束后自动跑 design_lint.py
 #   - 日志写到 $SOP_HOME/logs/<角色>_<时间>.log；结束时只打印最后 30 行（报告段）
 #   - stdin 一律接 /dev/null（不少 CLI 在后台会卡在读 stdin）
+#   - 单次运行有上限：CODER_TIMEOUT_MIN / DESIGNER_TIMEOUT_MIN（分钟，0 = 不限）；超时杀掉整组进程，
+#     退出码 124，并在 $SOP_HOME/leader-handoff.md 追加「未完成 · timeout」
+#   - 报告状态：报告里的「状态：部分完成 / 受阻」自动记进 leader-handoff.md，gate_report.py stats 会统计
+#   - 提交绊线：运行前后比对版本库（git HEAD / 上游分支、svnversion），执行角色提交或推送了就报警，
+#     退出码 3，并写进 leader-handoff.md
 # 启动建议：用主控代理自己的「后台任务」功能运行本脚本（终端可见、完成会通知），
 #          不要用 ( cmd & ) / nohup 脱离启动。
 
@@ -47,7 +52,7 @@ load_config() {
   exit 2
 }
 
-usage() { sed -n 2,19p "$0" >&2; exit 2; }
+usage() { sed -n 2,24p "$0" >&2; exit 2; }
 
 PROBE=0
 if [ "${1:-}" = "--probe" ]; then PROBE=1; shift; fi
@@ -74,11 +79,13 @@ if [ "$ROLE" = coder ]; then
   ADAPTER="${CODER_ADAPTER:?config 缺 CODER_ADAPTER}"
   MODEL="${MODEL_OVERRIDE:-${CODER_MODEL:-}}"; FALLBACK="${CODER_FALLBACK:-}"
   PREAMBLE="${CODER_PREAMBLE:-}"
+  TIMEOUT_MIN="${CODER_TIMEOUT_MIN:-20}"
   WORKDIR="$ROOT"
 else
   ADAPTER="${DESIGNER_ADAPTER:?config 缺 DESIGNER_ADAPTER}"
   MODEL="${MODEL_OVERRIDE:-${DESIGNER_MODEL:-}}"; FALLBACK="${DESIGNER_FALLBACK:-}"
   PREAMBLE="${DESIGNER_PREAMBLE:-}"
+  TIMEOUT_MIN="${DESIGNER_TIMEOUT_MIN:-30}"
   if [ $PROBE -eq 0 ]; then
     [ -n "$DIR" ] || { echo "设计角色需要 -d <设计目录>" >&2; exit 2; }
     case "$DIR" in /*) ;; *) DIR="$ROOT/$DIR" ;; esac
@@ -117,6 +124,40 @@ EXTRA=""
 [ "$ROLE" = designer ] && [ $PROBE -eq 0 ] && EXTRA="$ROOT"
 
 STAMP="$(date +%Y%m%d_%H%M%S)"
+[ $PROBE -eq 1 ] && TIMEOUT_MIN=2
+HANDOFF="$SOP_HOME/leader-handoff.md"
+TASK_TITLE="$(printf '%s\n' "$TASK" | grep -m1 -v '^[[:space:]]*$' | sed 's/^#* *//' | cut -c1-60)"
+handoff_note() { [ $PROBE -eq 1 ] || echo "- $(date '+%Y-%m-%d %H:%M') [run_role] ${ROLE}「${TASK_TITLE}」${1} · 日志 ${LOG}" >> "$HANDOFF"; }
+
+vcs_state() {  # 提交 / 推送会改变的状态：git HEAD + 上游分支，svn 工作区版本号
+  ( cd "$ROOT" || exit 0
+    git rev-parse -q --verify HEAD 2>/dev/null
+    git rev-parse -q --verify '@{u}' 2>/dev/null
+    [ -d .svn ] && command -v svnversion >/dev/null && svnversion . 2>/dev/null
+  ) | tr '\n' ' '
+}
+
+run_with_timeout() {  # <分钟> <日志> ；自身会话里跑 adapter_run，超时杀整组
+  local min="$1" log="$2" pid waited=0 limit
+  set -m
+  adapter_run "$m" "$WORKDIR" "$EXTRA" "$PROMPT" < /dev/null > "$log" 2>&1 &
+  pid=$!
+  set +m
+  if [ "$min" -le 0 ] 2>/dev/null; then wait "$pid"; return $?; fi
+  limit=$((min * 60))
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ $waited -ge $limit ]; then
+      echo "[run_role] 超过 ${min} 分钟上限，终止执行角色" >> "$log"
+      kill -TERM -- "-$pid" 2>/dev/null; sleep 5; kill -KILL -- "-$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+      return 124
+    fi
+    sleep 5; waited=$((waited + 5))
+  done
+  wait "$pid"
+}
+
+VCS_BEFORE="$(vcs_state)"
 if [ "${SOP_FORCE_FALLBACK:-0}" = "1" ] && [ -n "$FALLBACK" ]; then
   CANDIDATES="$FALLBACK"
 else
@@ -127,8 +168,13 @@ for m in $CANDIDATES; do
   [ "$m" = "__default__" ] && m=""
   LOG="$SOP_HOME/logs/${ROLE}_${STAMP}_${m:-default}.log"
   echo "角色：$ROLE  适配器：$ADAPTER  模型：${m:-默认}  日志：$LOG"
-  adapter_run "$m" "$WORKDIR" "$EXTRA" "$PROMPT" < /dev/null > "$LOG" 2>&1
+  run_with_timeout "$TIMEOUT_MIN" "$LOG"
   rc=$?
+  if [ $rc -eq 124 ]; then
+    echo "超时（${TIMEOUT_MIN} 分钟）→ 不换模型，交主控决定：拆小任务书或查卡在哪"
+    handoff_note "未完成 · timeout ${TIMEOUT_MIN}min"
+    break
+  fi
   if [ -n "${ADAPTER_QUOTA_RE:-}" ] && grep -Eiq "$ADAPTER_QUOTA_RE" "$LOG" \
      && [ "$(wc -l < "$LOG")" -lt 40 ]; then
     echo "额度用完（$(grep -Eio "$ADAPTER_QUOTA_RE" "$LOG" | head -1)）→ 换下一个模型"
@@ -140,6 +186,22 @@ done
 
 echo "--- 退出码 ${rc}，日志结尾："
 grep -v '^[[:space:]]*$' "$LOG" | tail -30
+
+if [ $rc -ne 124 ] && [ $PROBE -eq 0 ]; then
+  STATUS="$(tail -60 "$LOG" | grep -Eio '(状态|status)[*[:space:]]*[：:][*[:space:]]*(部分完成|受阻|partial|blocked)' | tail -1 \
+    | grep -Eio '部分完成|受阻|partial|blocked')"
+  case "$STATUS" in
+    受阻|[Bb]locked) handoff_note "受阻（任务书和代码对不上，回①摸底改任务书）" ;;
+    部分完成|[Pp]artial) handoff_note "部分完成" ;;
+  esac
+fi
+
+VCS_AFTER="$(vcs_state)"
+if [ "$VCS_BEFORE" != "$VCS_AFTER" ]; then
+  echo "!!! 执行期间版本库出现新提交或推送（前：${VCS_BEFORE} / 后：${VCS_AFTER}）——执行角色不许提交，先查清再继续"
+  handoff_note "越权 · 版本库被提交/推送"
+  [ $rc -eq 0 ] && rc=3
+fi
 
 if [ "$ROLE" = designer ] && [ $PROBE -eq 0 ] && [ -f "$DIR/index.html" ]; then
   echo "--- 设计稿自检："

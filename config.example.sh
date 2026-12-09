@@ -8,11 +8,13 @@ CODER_ADAPTER="cursor-agent"
 CODER_MODEL=""                      # 留空 = 该 CLI 的默认模型
 CODER_FALLBACK=""                   # 空格分隔；额度用完时依次尝试，如 "claude-opus-5-5-medium auto"
                                     # 临时跳过主模型直奔备用：SOP_FORCE_FALLBACK=1 run_role.sh coder …
+CODER_TIMEOUT_MIN=20                # 单次运行上限（分钟），超时终止并记「未完成 · timeout」；0 = 不限
 
 # ---- 设计角色 ----
 DESIGNER_ADAPTER="agy"
 DESIGNER_MODEL=""                   # 如 "gemini-4-neon-high"
 DESIGNER_FALLBACK=""                # 留空 = 不自动降级，额度用完停下问用户
+DESIGNER_TIMEOUT_MIN=30            # 单次运行上限（分钟），超时终止并记「未完成 · timeout」；0 = 不限
 DESIGN_DIR="DesignMockups"          # 设计稿根目录（相对项目根），建议加入版本库忽略
 
 # ---- 备选主控（主控额度不足时，scripts/takeover_lead.sh 使用）----
@@ -26,4 +28,4 @@ SOP_HOME="${SOP_HOME:-${HOME}/.cache/lead-coder-designer}"   # 任务书、日�
 DESIGNER_PREAMBLE="重要：只用读文件 / 写文件 / 列目录工具，绝对不要调用任何 shell 命令（包括 ls、cat、find、grep），否则会被拒绝导致任务失败。你是 AGENTS.md 里的设计角色：只做设计。只读写当前目录（及附加目录）里的文件；不改工程代码。"
 
 # ---- 交给编码角色的固定前言 ----
-CODER_PREAMBLE="你是 AGENTS.md 里的编码角色：先读项目根 AGENTS.md，按任务书改代码，只改任务范围内的文件，按收尾清单自检后用简短报告结束。不要提交版本库。"
+CODER_PREAMBLE="你是 AGENTS.md 里的编码角色：先读项目根 AGENTS.md，按任务书改代码，只改任务范围内的文件，按收尾清单自检后用简短报告结束，报告第一行写状态：完成 / 部分完成 / 受阻。任务书和代码对不上（行号变了、样板套不上、要求互相矛盾）就停下报「受阻」，写清卡在哪、缺什么，不要自己发挥。不要提交版本库。"
