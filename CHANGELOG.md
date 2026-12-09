@@ -4,6 +4,9 @@
 
 ## English
 
+### 2026-12-08 (4)
+- Workflow chart restyled ("colored lanes"): color now means only **who** (every node, badge and diamond takes its lane's role color, lane headers are solid), line style means only **where next** (all forward arrows dark solid, send-backs bold red dashed with bold red labels). Phase labels numbered and larger, a one-line legend under the title, small text bumped. Content and layout unchanged.
+
 ### 2026-12-08 (3)
 - Workflow charts (`docs/workflow*.html/.png`) brought up to date: the coder and lead build (stale "no build by default" since 11-24), step 6 installs the lead's build with `gf_sim_verify.sh install --no-build` so the user only opens the page, coder runs show timeout / "blocked", step 7 logs "rounds · found by", commits blocked at CLI + tripwire, `gate_report.py` replaces the duplicate `design-review.md` chip.
 
@@ -58,6 +61,9 @@
 ---
 
 ## 中文
+
+### 2026-12-08（4）
+- 流程图换成「彩色泳道」样式：颜色只表示**谁做**（方框、序号、菱形都用所在泳道的角色色，泳道表头实色）；线型只表示**往哪走**（前进统一深色实线，退回加粗红色虚线、红色粗体标签）。阶段标签加编号并放大，标题下加一行图例，小字调大。内容和布局不变。
 
 ### 2026-12-08（3）
 - 流程图（`docs/workflow*.html/.png`）同步现状：编码和主控都编译（「默认不编译」自 11-24 起已过时）；第 6 步主控用 `gf_sim_verify.sh install --no-build` 装好包，用户只点页面看；编码节点写明超时终止、对不上报「受阻」；第 7 步补验收行「轮次 · 发现者」；提交由 CLI 禁止 + 事后报警；专项工具里重复的 `design-review.md` 换成 `gate_report.py`。

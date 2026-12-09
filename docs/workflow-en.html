@@ -149,6 +149,73 @@
     .header-row { align-items: stretch; flex-direction: column; gap: 16px; }
     .tool-toggle { align-self: flex-start; }
   }
+
+  /* ---- C2: 颜色 = 谁做，线型 = 往哪走 ---- */
+html:root:not([data-theme="none"]) {
+  color-scheme: light;
+  --primary:#1F9E91; --primary-strong:#137a70; --primary-soft:#e6f6f4;
+  --warn:#DC2626; --warn-soft:#fff3f1;
+  --ink:#14211f; --muted:#3f4f4d; --surface:#ffffff; --surface-2:#f2f4f4; --lane:#fafafa;
+  --line:#d9e0df; --shadow:0 18px 50px rgba(20,33,31,.10); --grid:transparent;
+}
+body { background: #EEF1F1; }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin:12px 0 0; font-size:13px; color:#3f4f4d; }
+.legend span { display:inline-flex; align-items:center; gap:8px; }
+.legend span::before { content:""; display:inline-block; }
+.lg-who::before { width:46px; height:12px; border-radius:3px; background:linear-gradient(90deg,#8A7F70 0 25%,#1F9E91 25% 50%,#7A5AF0 50% 75%,#3B6FE0 75%); }
+.lg-go::before { width:30px; height:0; border-top:2.5px solid #334155; }
+.lg-back::before { width:30px; height:0; border-top:2.5px dashed #DC2626; }
+.lg-gate::before { width:12px; height:12px; border:2px solid #334155; transform:rotate(45deg); margin:0 3px; }
+/* 泳道：底色 + 实色表头 */
+.board .lane { stroke: none; }
+.board .lane[x="24"] { fill: #F6F4F0; }
+.board .lane[x="386"] { fill: #E9F7F5; }
+.board .lane[x="748"] { fill: #F2EEFE; }
+.board .lane[x="1110"] { fill: #EAF0FE; }
+.board .lane-head[d^="M39 "] { fill: #8A7F70; }
+.board .lane-head[d^="M401 "] { fill: #1F9E91; }
+.board .lane-head[d^="M763 "] { fill: #7A5AF0; }
+.board .lane-head[d^="M1125"] { fill: #3B6FE0; }
+
+.board .lane-accent { fill: transparent; }
+.board .role-title { fill: #fff; font-size: 21px; }
+.board .role-sub { fill: rgba(255,255,255,.93); font-size: 12.5px; }
+/* 颜色 = 谁做：节点、序号、菱形都用所在泳道的颜色 */
+.board .node, .board .node-design, .board .node-code, .board .node-commit, .board .node-doc { fill:#fff; stroke-width:2; filter: drop-shadow(0 3px 8px rgba(20,33,31,.08)); }
+.board .who-user > rect:first-of-type { stroke: #8A7F70; }
+.board .who-user > circle[class^="badge"] { fill: #8A7F70; }
+.board path.who-user { stroke: #8A7F70; stroke-width: 2.2; fill: #fff; }
+.board .who-lead > rect:first-of-type { stroke: #1F9E91; }
+.board .who-lead > circle[class^="badge"] { fill: #1F9E91; }
+.board path.who-lead { stroke: #1F9E91; stroke-width: 2.2; fill: #fff; }
+.board .who-designer > rect:first-of-type { stroke: #7A5AF0; }
+.board .who-designer > circle[class^="badge"] { fill: #7A5AF0; }
+.board path.who-designer { stroke: #7A5AF0; stroke-width: 2.2; fill: #fff; }
+.board .who-coder > rect:first-of-type { stroke: #3B6FE0; }
+.board .who-coder > circle[class^="badge"] { fill: #3B6FE0; }
+.board path.who-coder { stroke: #3B6FE0; stroke-width: 2.2; fill: #fff; }
+
+/* 线型 = 往哪走：前进统一深色实线，退回加粗红色虚线 */
+.board .flow, .board .flow-code, .board .flow-commit, .board .flow-doc { stroke: #334155; stroke-width: 2.2; }
+#arrow path, #arrow-code path, #arrow-commit path, #arrow-doc path { fill: #334155; }
+.board .flow-return { stroke: #DC2626; stroke-width: 2.6; stroke-dasharray: 8 6; }
+#arrow-return path { fill: #DC2626; }
+.board .edge-label { fill: #334155; font-size: 11.5px; }
+.board .edge-label-warn { fill: #B91C1C; font-size: 11.5px; font-weight: 800; }
+.board .edge-label-bg { stroke: #CBD5E1; }
+/* 阶段标签更醒目 */
+.board .section-label { fill: #14211f; font-size: 15px; font-weight: 800; letter-spacing: .06em; }
+.board .divider { stroke: #94A3A0; stroke-width: 1.2; stroke-dasharray: 6 6; }
+.board .decision-text { font-size: 13.5px; }
+/* 字号 */
+.board .node-title { font-size: 14.5px; }
+.board .node-body { font-size: 12.5px; fill: #3f4f4d; }
+.board .tool-chip { fill: #fff; }
+.board .tool-chip-text { font-size: 10.5px; }
+.board .tool-chip-note { font-size: 9.5px; }
+.board .mini-tool-chip { fill: #f2f4f4; stroke: none; }
+.board .mini-tool-text { font-size: 9px; }
+.board .shared-copy, .board .skill-line { font-size: 12px; }
 </style>
 
 <header>
@@ -160,6 +227,7 @@
     </button>
   </div>
   <p class="lede">Route by risk: Fast (direct fix) · Standard (skip design) · Full (direction gate → build, logic self-check, accept, commit)</p>
+  <p class="legend"><span class="lg-who">Color = who does it</span><span class="lg-go">Solid arrow = next step</span><span class="lg-back">Red dashed = sent back (stop after 2 rounds)</span><span class="lg-gate">Diamond = check</span></p>
 </header>
 
 <main class="scroll-shell" aria-label="Horizontally scrollable workflow chart">
@@ -215,17 +283,17 @@
     </g>
 
     <line class="divider" x1="24" y1="150" x2="1476" y2="150"/>
-    <text class="section-label" x="44" y="174">SKETCH & DESIGN</text>
+    <text class="section-label" x="44" y="174">01  SKETCH & DESIGN</text>
 
     <!-- Step 1: draft in -->
-    <g transform="translate(48 194)">
+    <g class="who-user" transform="translate(48 194)">
       <rect class="node" width="276" height="72" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">1</text>
       <text class="node-title" x="44" y="26">Hand over sketch and goals</text>
       <text class="node-body" x="18" y="51">Sketch, redesign scope, acceptance criteria</text>
     </g>
     <path class="flow" d="M324 230 H430"/>
-    <g transform="translate(430 184)">
+    <g class="who-lead" transform="translate(430 184)">
       <rect class="node" width="270" height="106" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">1</text>
       <text class="node-title" x="44" y="26">Prepare design input</text>
@@ -240,7 +308,7 @@
 
     <!-- Step 2: brief, Designer AI, review -->
     <path class="flow" d="M565 290 V324"/>
-    <g transform="translate(430 324)">
+    <g class="who-lead" transform="translate(430 324)">
       <rect class="node-design" width="270" height="154" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">2</text>
       <text class="node-title" x="44" y="26">Write design brief</text>
@@ -252,7 +320,7 @@
       <text class="node-body" x="18" y="138">User's words + facts, no design ideas</text>
     </g>
     <path class="flow" d="M700 384 H776"/>
-    <g transform="translate(776 324)">
+    <g class="who-designer" transform="translate(776 324)">
       <rect class="node-design" width="286" height="202" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">2</text>
       <text class="node-title" x="44" y="26">Produce HTML + handoff.md</text>
@@ -269,7 +337,7 @@
       </g>
     </g>
     <path class="flow" d="M919 526 V590 H700"/>
-    <g transform="translate(430 540)">
+    <g class="who-lead" transform="translate(430 540)">
       <rect class="node-design" width="270" height="114" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">2</text>
       <text class="node-title" x="44" y="26">Review &amp; score mockup</text>
@@ -283,7 +351,7 @@
     </g>
 
     <path class="flow" d="M565 654 V666"/>
-    <path class="decision" d="M565 666 L630 694 L565 722 L500 694 Z"/>
+    <path class="decision who-lead" d="M565 666 L630 694 L565 722 L500 694 Z"/>
     <text class="decision-text" x="565" y="694">Pass?</text>
     <path class="flow-return" d="M630 694 H1030 V526"/>
     <g transform="translate(722 682)"><rect class="edge-label-bg" width="206" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">Fail, --rev back (≤2 rounds stop)</text></g>
@@ -291,19 +359,19 @@
     <g transform="translate(360 683)"><rect class="edge-label-bg" width="102" height="22" rx="11"/><text class="edge-label" x="11" y="15">To user</text></g>
 
     <!-- Step 3: direction gate -->
-    <g transform="translate(48 656)">
+    <g class="who-user" transform="translate(48 656)">
       <rect class="node-design" width="276" height="76" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">3</text>
       <text class="node-title" x="44" y="26">Review design</text>
       <text class="node-body" x="18" y="52">Look at artboard shots from Lead AI</text>
     </g>
     <path class="flow" d="M186 732 V772"/>
-    <path class="decision" d="M186 772 L251 800 L186 828 L121 800 Z"/>
+    <path class="decision who-user" d="M186 772 L251 800 L186 828 L121 800 Z"/>
     <text class="decision-text" x="186" y="800">Verdict</text>
 
     <path class="flow" d="M251 800 H430"/>
     <g transform="translate(306 789)"><rect class="edge-label-bg" width="68" height="22" rx="11"/><text class="edge-label" x="11" y="15">Picked</text></g>
-    <g transform="translate(430 762)">
+    <g class="who-lead" transform="translate(430 762)">
       <rect class="node-design" width="270" height="76" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">3</text>
       <text class="node-title" x="44" y="26">Record user's exact words</text>
@@ -318,13 +386,13 @@
 
     <!-- Development -->
     <line class="divider" x1="24" y1="880" x2="1476" y2="880"/>
-    <text class="section-label" x="44" y="904">BUILD</text>
+    <text class="section-label" x="44" y="904">02  BUILD</text>
     <text class="lane-note" x="770" y="1200">Not involved in build and acceptance</text>
 
     <path class="flow-code" d="M186 828 V960 H430"/>
     <g transform="translate(240 949)"><rect class="edge-label-bg" width="125" height="22" rx="11"/><text class="edge-label" x="11" y="15">Final design</text></g>
 
-    <g transform="translate(430 920)">
+    <g class="who-lead" transform="translate(430 920)">
       <rect class="node-code" width="270" height="150" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">4</text>
       <text class="node-title" x="44" y="26">Open task scope, write brief</text>
@@ -338,7 +406,7 @@
       </g>
     </g>
     <path class="flow-code" d="M700 990 H1138"/>
-    <g transform="translate(1138 910)">
+    <g class="who-coder" transform="translate(1138 910)">
       <rect class="node-code" width="310" height="168" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">4</text>
       <text class="node-title" x="44" y="26">Code to the brief</text>
@@ -355,7 +423,7 @@
 
     <!-- Step 5: review -->
     <path class="flow-code" d="M1138 1060 H1100 V1140 H700"/>
-    <g transform="translate(430 1090)">
+    <g class="who-lead" transform="translate(430 1090)">
       <rect class="node-code" width="270" height="126" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">5</text>
       <text class="node-title" x="44" y="26">Close scope, review diff</text>
@@ -369,18 +437,18 @@
       <g transform="translate(151 -12)"><rect class="audit-badge" width="111" height="24" rx="12"/><text class="audit-badge-text" x="10" y="16">↓ Distill into Rules</text></g>
     </g>
     <path class="flow-code" d="M565 1216 V1240"/>
-    <path class="decision-code" d="M565 1240 L630 1268 L565 1296 L500 1268 Z"/>
+    <path class="decision-code who-lead" d="M565 1240 L630 1268 L565 1296 L500 1268 Z"/>
     <text class="decision-text" x="565" y="1268">Approved?</text>
     <path class="flow-return" d="M630 1268 H1300 V1078"/>
     <g transform="translate(755 1256)"><rect class="edge-label-bg" width="218" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">No, back w/ issues (≤2 rounds stop)</text></g>
 
     <!-- Step 6: simulator check -->
     <line class="divider" x1="24" y1="1340" x2="1476" y2="1340"/>
-    <text class="section-label" x="44" y="1364">ACCEPTANCE & COMMIT</text>
+    <text class="section-label" x="44" y="1364">03  ACCEPTANCE & COMMIT</text>
     <path class="flow-code" d="M565 1296 V1380"/>
     <g transform="translate(543 1306)"><rect class="edge-label-bg" width="45" height="22" rx="11"/><text class="edge-label" x="11" y="15">Pass</text></g>
 
-    <g transform="translate(430 1380)">
+    <g class="who-lead" transform="translate(430 1380)">
       <rect class="node-code" width="270" height="76" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">Tell user which page to open</text>
@@ -388,7 +456,7 @@
       <text class="node-body" x="18" y="66">After build: install --no-build, launch</text>
     </g>
     <path class="flow-code" d="M430 1418 H324"/>
-    <g transform="translate(48 1384)">
+    <g class="who-user" transform="translate(48 1384)">
       <rect class="node-code" width="276" height="96" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">Open the page</text>
@@ -396,7 +464,7 @@
       <text class="node-body" x="18" y="72">Reach the page, reply “opened”</text>
     </g>
     <path class="flow-code" d="M186 1480 V1550 H430"/>
-    <g transform="translate(430 1500)">
+    <g class="who-lead" transform="translate(430 1500)">
       <rect class="node-code" width="270" height="130" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">Verify fresh build, one screenshot</text>
@@ -409,11 +477,11 @@
       </g>
     </g>
     <path class="flow-code" d="M565 1630 V1642"/>
-    <path class="decision-code" d="M565 1642 L630 1670 L565 1698 L500 1670 Z"/>
+    <path class="decision-code who-lead" d="M565 1642 L630 1670 L565 1698 L500 1670 Z"/>
     <text class="decision-text" x="565" y="1670">Matches?</text>
     <path class="flow-return" d="M630 1670 H1293 V1600"/>
     <g transform="translate(765 1658)"><rect class="edge-label-bg" width="194" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">No, send back (≤2 rounds stop)</text></g>
-    <g transform="translate(1138 1500)">
+    <g class="who-coder" transform="translate(1138 1500)">
       <rect class="node-code" width="310" height="100" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">Fix from screenshot</text>
@@ -426,7 +494,7 @@
     <!-- Step 7: commit -->
     <path class="flow-commit" d="M565 1698 V1730"/>
     <g transform="translate(543 1703)"><rect class="edge-label-bg" width="45" height="22" rx="11"/><text class="edge-label" x="11" y="15">Match</text></g>
-    <g transform="translate(430 1730)">
+    <g class="who-lead" transform="translate(430 1730)">
       <rect class="node-commit" width="270" height="90" rx="12"/>
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">Wrap up, list changed files</text>
@@ -434,7 +502,7 @@
       <text class="node-body" x="18" y="72">Note other open changelists</text>
     </g>
     <path class="flow-commit" d="M430 1775 H324"/>
-    <g transform="translate(48 1730)">
+    <g class="who-user" transform="translate(48 1730)">
       <rect class="node-commit" width="276" height="90" rx="12"/>
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">Commit in Cornerstone</text>
@@ -442,7 +510,7 @@
       <text class="node-body" x="18" y="72">No agent commits (CLI deny + tripwire)</text>
     </g>
     <path class="flow-commit" d="M186 1820 V1888 H430"/>
-    <g transform="translate(430 1850)">
+    <g class="who-lead" transform="translate(430 1850)">
       <rect class="node-commit" width="270" height="76" rx="12"/>
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">Confirm what gets committed</text>
@@ -452,12 +520,12 @@
 
     <!-- Step 8: module doc -->
     <line class="divider" x1="24" y1="1956" x2="1476" y2="1956"/>
-    <text class="section-label" x="44" y="1980">MODULE DOCS</text>
+    <text class="section-label" x="44" y="1980">04  MODULE DOCS</text>
 
     <path class="flow-doc" d="M565 1926 V1956 H186 V2006"/>
     <g transform="translate(310 1945)"><rect class="edge-label-bg" width="112" height="22" rx="11"/><text class="edge-label" x="11" y="15">Only on request</text></g>
 
-    <g transform="translate(48 2006)">
+    <g class="who-user" transform="translate(48 2006)">
       <rect class="node-doc" width="276" height="84" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">Name a module</text>
@@ -465,7 +533,7 @@
       <text class="node-body" x="18" y="70">Only on request, never proactive</text>
     </g>
     <path class="flow-doc" d="M324 2048 H430"/>
-    <g transform="translate(430 1996)">
+    <g class="who-lead" transform="translate(430 1996)">
       <rect class="node-doc" width="270" height="104" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">Build skeleton</text>
@@ -476,7 +544,7 @@
       </g>
     </g>
     <path class="flow-doc" d="M700 2048 H1138"/>
-    <g transform="translate(1138 1986)">
+    <g class="who-coder" transform="translate(1138 1986)">
       <rect class="node-doc" width="310" height="124" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">Fill skeleton TODOs</text>
@@ -485,7 +553,7 @@
       <text class="node-body" x="18" y="90">Unknown → write “to be confirmed”</text>
     </g>
     <path class="flow-doc" d="M1138 2080 H1100 V2175 H700"/>
-    <g transform="translate(430 2130)">
+    <g class="who-lead" transform="translate(430 2130)">
       <rect class="node-doc" width="270" height="90" rx="12"/>
       <circle class="badge-doc" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">8</text>
       <text class="node-title" x="44" y="26">Spot-check &amp; build page</text>
