@@ -186,7 +186,7 @@
       <rect class="lane-accent" x="24" y="24" width="342" height="7" rx="4"/>
       <text class="role-title" x="46" y="62">用户</text>
       <text class="role-sub" x="46" y="88">给草稿图和要求，选方向、定稿</text>
-      <text class="role-sub" x="46" y="109">Xcode 编译装机，Terminal 提交</text>
+      <text class="role-sub" x="46" y="109">点到页面看效果，Cornerstone 提交</text>
     </g>
     <g aria-label="大脑AI 泳道">
       <rect class="lane" x="386" y="24" width="342" height="2230" rx="15"/>
@@ -212,7 +212,7 @@
       <rect class="lane-accent" x="1110" y="24" width="366" height="7" rx="4"/>
       <text class="role-title" x="1132" y="62">代码AI</text>
       <text class="role-sub" x="1132" y="88">改工程代码，不做设计决策</text>
-      <text class="role-sub" x="1132" y="109">按任务书精确改，默认不编译</text>
+      <text class="role-sub" x="1132" y="109">按任务书精确改，改完增量编译</text>
     </g>
 
     <line class="divider" x1="24" y1="150" x2="1476" y2="150"/>
@@ -344,7 +344,7 @@
       <text class="node-body" x="18" y="53">run_role.sh coder 派发代码模型</text>
       <text class="node-body" x="18" y="73">额度用完自动切备用代码模型</text>
       <text class="node-body" x="18" y="91">新模块走 gf-new-module-swift</text>
-      <text class="node-body" x="18" y="109">默认不编译；解析/参数/分页跑轻量逻辑自检</text>
+      <text class="node-body" x="18" y="109">增量编译；超时终止，对不上报「受阻」</text>
       <g class="tool-annotation" transform="translate(16 120)">
         <g><rect class="mini-tool-chip" width="110" height="18" rx="5"/><circle class="owner-dot-cursor" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">backup_pbxproj.sh</text></g>
         <g transform="translate(116 0)"><rect class="mini-tool-chip" width="122" height="18" rx="5"/><circle class="owner-dot-cursor" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">gf_new_module_swift</text></g>
@@ -384,14 +384,14 @@
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">告诉用户打开哪个页面</text>
       <text class="node-body" x="18" y="50">写清页面和要看的状态</text>
-      <text class="node-body" x="18" y="66">大脑AI 和 代码AI 都不编译</text>
+      <text class="node-body" x="18" y="66">编译通过后 install --no-build 装好启动</text>
     </g>
     <path class="flow-code" d="M430 1418 H324"/>
     <g transform="translate(48 1384)">
       <rect class="node-code" width="276" height="96" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
-      <text class="node-title" x="44" y="26">编译、装机、打开</text>
-      <text class="node-body" x="18" y="52">Xcode 编译，装到模拟器</text>
+      <text class="node-title" x="44" y="26">打开页面看效果</text>
+      <text class="node-body" x="18" y="52">不用再编译，包已装好并启动</text>
       <text class="node-body" x="18" y="72">点到页面后回复「打开了」</text>
     </g>
     <path class="flow-code" d="M186 1480 V1550 H430"/>
@@ -417,10 +417,10 @@
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">按截图修</text>
       <text class="node-body" x="18" y="50">布局问题先看 lldb dump 的真实 frame</text>
-      <text class="node-body" x="18" y="70">修完交回用户重新编译</text>
+      <text class="node-body" x="18" y="70">修完主控重新编译、装机</text>
     </g>
     <path class="flow-code" d="M1138 1530 H1100 V1430 H700"/>
-    <g transform="translate(860 1419)"><rect class="edge-label-bg" width="91" height="22" rx="11"/><text class="edge-label" x="11" y="15">修完重新编译</text></g>
+    <g transform="translate(860 1419)"><rect class="edge-label-bg" width="91" height="22" rx="11"/><text class="edge-label" x="11" y="15">重新编译装机</text></g>
 
     <!-- Step 7: commit -->
     <path class="flow-commit" d="M565 1698 V1730"/>
@@ -438,7 +438,7 @@
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">Cornerstone 提交</text>
       <text class="node-body" x="18" y="52">用户在 Cornerstone 手动提交</text>
-      <text class="node-body" x="18" y="72">代理都不执行 commit</text>
+      <text class="node-body" x="18" y="72">代理不 commit（CLI 禁止 + 事后报警）</text>
     </g>
     <path class="flow-commit" d="M186 1820 V1888 H430"/>
     <g transform="translate(430 1850)">
@@ -446,7 +446,7 @@
       <circle class="badge-commit" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">7</text>
       <text class="node-title" x="44" y="26">确认提交内容</text>
       <text class="node-body mono" x="18" y="50">svn status / svn info</text>
-      <text class="node-body" x="18" y="66">更新项目记忆，下个需求开新会话</text>
+      <text class="node-body" x="18" y="66">补验收行（轮次·发现者），更新记忆</text>
     </g>
 
     <!-- Step 8: module doc -->
@@ -504,11 +504,11 @@
       <g transform="translate(70 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_route_check.py</text><text class="tool-chip-note" x="26" y="36">URL 路由和 Presenter 标识检查</text></g>
       <g transform="translate(413 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_lint_rules.py</text><text class="tool-chip-note" x="26" y="36">规则 L01–L14（含失败分支 retry/双提示检查）</text></g>
       <g transform="translate(756 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-cursor" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_build_summary.py</text><text class="tool-chip-note" x="26" y="36">要编译时用，只输出错误和新增警告</text></g>
-      <g transform="translate(1099 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_sim_verify.sh</text><text class="tool-chip-note" x="26" y="36">install / shot；多台模拟器时改用 simctl 指定 udid</text></g>
+      <g transform="translate(1099 2412)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gf_sim_verify.sh</text><text class="tool-chip-note" x="26" y="36">install --no-build 装主控编好的包 / shot</text></g>
       <g transform="translate(70 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">memory_check.py</text><text class="tool-chip-note" x="26" y="36">体检 MEMORY.md（≤150行）+ --audit-rules 清理过时规则</text></g>
       <g transform="translate(413 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">session_search.py</text><text class="tool-chip-note" x="26" y="36">无 LLM 检索历史会话原话，核对过往口径</text></g>
       <g transform="translate(756 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">takeover_lead.sh</text><text class="tool-chip-note" x="26" y="36">主控额度耗尽热接管，共用 leader-handoff.md</text></g>
-      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">design-review.md</text><text class="tool-chip-note" x="26" y="36">设计稿 6 维打分表（0 维立意一票否决）</text></g>
+      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">关卡统计：轮次、发现者、受阻/超时</text></g>
     </g>
 
     <!-- Shared layer -->
