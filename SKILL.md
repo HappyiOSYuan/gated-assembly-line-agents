@@ -59,7 +59,7 @@ request → [Fast / Standard / Full] → ① locate → ② design (Full) → �
 
    On acceptance, append a "rounds N · found by" line to the handoff file (see "Prune gates with data" in section 6).
 
-⑨ **Wrap-up**: list the changed files (added/modified/deleted) and their changelist/branch, the rules used, the build result and anything left undone. Do a quick retrospective: write any new pitfall, user ruling or convention into `.agents/MEMORY.md` and run `scripts/memory_check.py` (`references/memory-and-handover.md`). **The user commits**; the lead never does.
+⑨ **Wrap-up**: list the changed files (added/modified/deleted) and their changelist/branch, the rules used, the build result and anything left undone. Do a quick retrospective: write any new pitfall, user ruling or convention into `.agents/MEMORY.md` and run `scripts/memory_check.py` (`references/memory-and-handover.md`). If the task changed the SOP itself (this skill's SKILL, scripts, templates or references), add a dated entry to `CHANGELOG.md` (English + 中文). **The user commits**; the lead never does.
 
 ⑩ **Module doc** (only when the user names a module): after the whole module is accepted, add a PRD-style summary (APIs, business rules, flows, known issues). The lead creates the skeleton, the coder fills it from code only with `file:line` citations, the lead spot-checks. Details: `references/module-doc.md`.
 
