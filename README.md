@@ -30,7 +30,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 | `scripts/gate_report.py` | Gate diagnosis without an LLM: `stats` over acceptance lines (rounds, which gate caught what, gates that never catch anything); `session` lists skipped gates, leaks and breaker violations in a lead transcript with `session#index` evidence |
 | `scripts/takeover_lead.sh` | Hand over the lead role to a backup CLI via shared `leader-handoff.md` when quota runs out |
 | `scripts/handoff_rotate.py` | Keep only the last 7 days in `leader-handoff.md`, archive the rest (auto-run by `takeover_lead.sh`) |
-| `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, module doc |
+| `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, module doc, rule ↔ enforcer table |
 | `references/` | Design gate, 6-dimension design review rubric, review checklist, worst-case UI stress test, runtime verification, memory & lead handover, token saving, pitfalls, module doc |
 | `examples/ios-uikit-swiftui/` | A real (redacted) iOS project setup |
 
@@ -96,7 +96,7 @@ Without a CLI, what you get depends on where the lead runs:
 - **Fast / Standard / Full lanes**: small fixes skip the ceremony, refactors skip design, only redesigns take the full flow.
 - **No model lock-in**: roles live in `config.sh`; swap a model in one line, add a CLI with a ~20-line adapter; quota errors fall back automatically, and `takeover_lead.sh` hands the lead role to another agent.
 - **Scripts as a safety net**: `scope.py`, `review_diff.py` and `design_lint.py` catch out-of-scope edits, debug leftovers, unversioned files and mockup rule breaks.
-- **Bounded failure**: two rejected rounds on the same problem trip the circuit breaker (re-find the root cause or ask the user).
+- **Bounded failure**: two rejected rounds on the same problem trip the circuit breaker (first write down and test the premise both fixes shared, then re-plan or ask the user).
 - **Lessons stick**: pitfalls go into `.agents/MEMORY.md` and project rules, and the relevant ones are copied into the next brief.
 - **Works with one model**: separate sessions, sub-agents, or one session playing all roles, gates kept.
 
@@ -152,7 +152,7 @@ MIT
   - 快 / 标准 / 重装三条车道，小修不走全套，只有大改版走完整流程；
   - 模型不锁死：换模型改 `config.sh` 一行，换 CLI 加约 20 行适配器；额度用完自动换备用模型，主控可用 `takeover_lead.sh` 交接；
   - 脚本兜底：`scope.py`、`review_diff.py`、`design_lint.py` 查越界改动、调试残留、新文件未入库、设计稿违规；
-  - 出错有上限：同一问题连续 2 轮被打回就熔断，重查根因或问用户；
+  - 出错有上限：同一问题连续 2 轮被打回就熔断，先写下并验证两轮共同依赖的前提，再重查根因或问用户；
   - 经验能沉淀：踩坑写进 `.agents/MEMORY.md` 和项目规则，派任务时抄相关几条；
   - 一个模型也能用（分开会话 / 子代理 / 单会话三角色），关卡都保留。
 - **边界与代价**（详见 `SKILL.zh-CN.md` §9）：

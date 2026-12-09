@@ -4,6 +4,10 @@
 
 ## English
 
+### 2026-12-09
+- Two ideas from pstack (cursor/plugins): **attack the premise** at the circuit breaker (after 2 failed rounds, write down and test the shared premise before re-planning), and a **rule ↔ enforcer table** (`templates/rule-enforcers.md`): on a user correction, a rule enforced only by prose counts as a repeat and gets raised to a lint or script in the same change.
+- Pitfalls: rules that stay prose; a sync script overwriting a branch's own changes.
+
 ### 2026-12-08 (4)
 - Workflow chart restyled ("colored lanes"): color now means only **who** (every node, badge and diamond takes its lane's role color, lane headers are solid), line style means only **where next** (all forward arrows dark solid, send-backs bold red dashed with bold red labels). Phase labels numbered and larger, a one-line legend under the title, small text bumped. Content and layout unchanged.
 
@@ -61,6 +65,10 @@
 ---
 
 ## 中文
+
+### 2026-12-09
+- 借鉴 pstack（cursor/plugins）两条：熔断时先**攻击前提**（连续 2 轮不过，先写下并验证两轮共同依赖的前提，再决定怎么办）；**规则 ↔ 强制手段对照表**（`templates/rule-enforcers.md`）：用户纠正时，只靠文字的规则算重犯，同一次改动里升成 lint / 脚本。
+- 踩坑表加两条：规则只写成文字；同步脚本盖掉分支自己的改动。
 
 ### 2026-12-08（4）
 - 流程图换成「彩色泳道」样式：颜色只表示**谁做**（方框、序号、菱形都用所在泳道的角色色，泳道表头实色）；线型只表示**往哪走**（前进统一深色实线，退回加粗红色虚线、红色粗体标签）。阶段标签加编号并放大，标题下加一行图例，小字调大。内容和布局不变。
