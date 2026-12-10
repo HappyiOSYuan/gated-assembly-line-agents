@@ -4,6 +4,9 @@
 
 ## English
 
+### 2026-12-09 (5)
+- Workflow charts: user screenshots are layout reference only; component values come from the component library (`gf-component-library`, wins over ios26-design), and mismatches go to the user. Shown on the user intake node, the task-brief node, design constraints, and both skill lists. Docs sync only.
+
 ### 2026-12-09 (4)
 - Workflow charts brought in line with today's changes: breaker tests the premise first, retro checks the rule-enforcer table, acceptance lines name the gate, `gate_report.py` chip lists finders / script runs / rounds from logs, rules 26 → 28 with `model-reformer-folder` always applied, lint L01–L20. Docs sync only.
 
@@ -75,6 +78,9 @@
 ---
 
 ## 中文
+
+### 2026-12-09（5）
+- 流程图：用户给的截图只当布局参考，组件取值按组件库（`gf-component-library`，优先于 ios26-design），和组件库对不上的列出来问用户。体现在用户给图节点、写任务书节点、设计约束和两处 skill 列表。只同步文档。
 
 ### 2026-12-09（4）
 - 流程图跟上今天的改动：熔断先验证前提、复盘查对照表、验收行写到关卡、`gate_report.py` 标注改为发现者 / 脚本运行 / 日志轮次、规则 26 → 28 条（总是适用加 `model-reformer-folder`）、lint 到 L20。只同步文档。
