@@ -291,7 +291,8 @@ body { background: #EEF1F1; }
       <rect class="node" width="276" height="72" rx="12"/>
       <circle class="badge" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">1</text>
       <text class="node-title" x="44" y="26">给草稿图和要求</text>
-      <text class="node-body" x="18" y="51">草稿图、改版范围、验收预期</text>
+      <text class="node-body" x="18" y="46">草稿图 / 截图、改版范围、验收预期</text>
+      <text class="node-body" x="18" y="63">截图只当布局参考，组件按组件库</text>
     </g>
     <path class="flow" d="M324 230 H430"/>
     <g class="who-lead" transform="translate(430 184)">
@@ -395,11 +396,12 @@ body { background: #EEF1F1; }
       <rect class="node-code" width="270" height="150" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">4</text>
       <text class="node-title" x="44" y="26">开任务范围，写任务书</text>
-      <text class="node-body mono" x="18" y="50">scope.py start &lt;任务&gt;</text>
-      <text class="node-body" x="18" y="70">gf_task_brief 定位文件:行 + 抄相关记忆</text>
-      <text class="node-body" x="18" y="88">补设计稿路径，文案以原页面为准</text>
-      <text class="node-body" x="18" y="106">派完告诉用户预计多久</text>
-      <g class="tool-annotation" transform="translate(16 118)">
+      <text class="node-body mono" x="18" y="47">scope.py start &lt;任务&gt;</text>
+      <text class="node-body" x="18" y="64">gf_task_brief 定位文件:行 + 抄相关记忆</text>
+      <text class="node-body" x="18" y="81">截图只作布局参考，写明组件按组件库</text>
+      <text class="node-body" x="18" y="98">补设计稿路径，文案以原页面为准</text>
+      <text class="node-body" x="18" y="115">派完告诉用户预计多久</text>
+      <g class="tool-annotation" transform="translate(16 125)">
         <g><rect class="mini-tool-chip" width="105" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">scope.py start</text></g>
         <g transform="translate(111 0)"><rect class="mini-tool-chip" width="90" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">gf_task_brief</text></g>
       </g>
@@ -587,32 +589,35 @@ body { background: #EEF1F1; }
       <rect class="support-card" x="48" y="2614" width="452" height="418" rx="12"/>
       <text class="shared-label" x="70" y="2643">设计约束（gf_design_brief 自动写入）</text>
       <text class="shared-copy" x="70" y="2672">苹果风，界面能直接用 SwiftUI 实现</text>
-      <text class="shared-copy" x="70" y="2694">只做浅色，不出暗色屏</text>
-      <text class="shared-copy" x="70" y="2716">系统导航栏 #36B6A9 实底白字，无玻璃、无大标题</text>
-      <text class="shared-copy" x="70" y="2738">改版内容不增不减，原文和格式照旧</text>
-      <text class="shared-copy" x="70" y="2760">图标只用 icons/ 里导出的现有图标</text>
-      <text class="shared-copy" x="70" y="2782">Liquid Glass 只在导航和操控层，不叠两层</text>
-      <text class="shared-copy" x="70" y="2804">边距和列表缩进 16pt，按 iPhone 17 宽 402pt</text>
-      <text class="shared-copy" x="70" y="2826">动效 ease-out，常规 ≤300ms，不从 scale 0 起</text>
-      <text class="shared-copy" x="70" y="2848">不用模板装饰：英文小标签、渐变、emoji、左彩条</text>
-      <text class="shared-copy" x="70" y="2870">设计AI 任务书第一行：只用读写文件工具，不调 shell</text>
+      <text class="shared-copy" x="70" y="2692">只做浅色，不出暗色屏</text>
+      <text class="shared-copy" x="70" y="2712">系统导航栏 #36B6A9 实底白字，无玻璃、无大标题</text>
+      <text class="shared-copy" x="70" y="2732">改版内容不增不减，原文和格式照旧</text>
+      <text class="shared-copy" x="70" y="2752">图标只用 icons/ 里导出的现有图标</text>
+      <text class="shared-copy" x="70" y="2772">Liquid Glass 只在导航和操控层，不叠两层</text>
+      <text class="shared-copy" x="70" y="2792">边距和列表缩进 16pt，按 iPhone 17 宽 402pt</text>
+      <text class="shared-copy" x="70" y="2812">动效 ease-out，常规 ≤300ms，不从 scale 0 起</text>
+      <text class="shared-copy" x="70" y="2832">不用模板装饰：英文小标签、渐变、emoji、左彩条</text>
+      <text class="shared-copy" x="70" y="2852">设计AI 任务书第一行：只用读写文件工具，不调 shell</text>
+      <text class="shared-copy" x="70" y="2872">用户截图只当布局参考，组件按组件库，不一致先问</text>
       <text class="rule-group" x="70" y="2906">设计AI 读的 skill</text>
-      <text class="rule-list mono" x="70" y="2926">.agents/skills/ios26-design（自动发现）</text>
-      <text class="rule-list mono" x="70" y="2944">gf-swiftui-specialist（动效取舍、Liquid Glass 取舍）</text>
-      <text class="rule-list mono" x="70" y="2962">gf-break-ui（极端数据）</text>
-      <text class="shared-copy" x="70" y="2998">首轮 2–3 个方向，用户选定后才出完整稿</text>
+      <text class="rule-list mono" x="70" y="2926">gf-component-library（组件库，冲突时优先）</text>
+      <text class="rule-list mono" x="70" y="2944">.agents/skills/ios26-design（自动发现，只作参考）</text>
+      <text class="rule-list mono" x="70" y="2962">gf-swiftui-specialist（动效取舍、Liquid Glass 取舍）</text>
+      <text class="rule-list mono" x="70" y="2980">gf-break-ui（极端数据）</text>
+      <text class="shared-copy" x="70" y="3006">首轮 2–3 个方向，用户选定后才出完整稿</text>
 
       <rect class="support-card" x="516" y="2614" width="468" height="418" rx="12"/>
       <text class="shared-label" x="538" y="2643">Skills 与 Rules（每次点名 1–3 个）</text>
       <g transform="translate(790 2627)"><rect class="audit-badge" width="90" height="24" rx="12"/><text class="audit-badge-text" x="10" y="16">← 来自审核</text></g>
       <text class="skill-line-name mono" x="538" y="2674">gf-new-module-swift</text><text class="skill-line" x="752" y="2674">新建 Swift VIPER 模块</text>
-      <text class="skill-line-name mono" x="538" y="2696">gf-module-oc-to-swift-rewrite</text><text class="skill-line" x="752" y="2696">模块 OC→Swift 全量改写</text>
-      <text class="skill-line-name mono" x="538" y="2718">gf-forum-swift-rewrite</text><text class="skill-line" x="752" y="2718">事务讨论改写专用</text>
-      <text class="skill-line-name mono" x="538" y="2740">gf-swiftui-specialist</text><text class="skill-line" x="752" y="2740">SwiftUI 写法、动效、玻璃</text>
-      <text class="skill-line-name mono" x="538" y="2762">gf-uikit-app-modernization</text><text class="skill-line" x="752" y="2762">UIKit 现代化</text>
-      <text class="skill-line-name mono" x="538" y="2784">gf-break-ui</text><text class="skill-line" x="752" y="2784">极端数据压测</text>
-      <text class="skill-line-name mono" x="538" y="2806">gf-code-de-redundancy</text><text class="skill-line" x="752" y="2806">规则内去冗余</text>
-      <text class="skill-line-name mono" x="538" y="2828">gf-xcode-skills-policy</text><text class="skill-line" x="752" y="2828">选用哪些 skill 的总策略</text>
+      <text class="skill-line-name mono" x="538" y="2694">gf-module-oc-to-swift-rewrite</text><text class="skill-line" x="752" y="2694">模块 OC→Swift 全量改写</text>
+      <text class="skill-line-name mono" x="538" y="2714">gf-forum-swift-rewrite</text><text class="skill-line" x="752" y="2714">事务讨论改写专用</text>
+      <text class="skill-line-name mono" x="538" y="2734">gf-swiftui-specialist</text><text class="skill-line" x="752" y="2734">SwiftUI 写法、动效、玻璃</text>
+      <text class="skill-line-name mono" x="538" y="2754">gf-uikit-app-modernization</text><text class="skill-line" x="752" y="2754">UIKit 现代化</text>
+      <text class="skill-line-name mono" x="538" y="2774">gf-break-ui</text><text class="skill-line" x="752" y="2774">极端数据压测</text>
+      <text class="skill-line-name mono" x="538" y="2794">gf-code-de-redundancy</text><text class="skill-line" x="752" y="2794">规则内去冗余</text>
+      <text class="skill-line-name mono" x="538" y="2814">gf-xcode-skills-policy</text><text class="skill-line" x="752" y="2814">选用哪些 skill 的总策略</text>
+      <text class="skill-line-name mono" x="538" y="2834">gf-component-library</text><text class="skill-line" x="752" y="2834">组件库规范，UI / 设计必读</text>
       <text class="rule-group" x="538" y="2862">Rules（28 条，.cursor/rules）总是适用</text>
       <text class="rule-list mono" x="538" y="2882">gf-self-review, swift-syntax-correct, oc-swift-selector</text>
       <text class="rule-list mono" x="538" y="2900">oc-swift-weakify, oc-swift-bridging-header, layout-masonry-sd</text>
