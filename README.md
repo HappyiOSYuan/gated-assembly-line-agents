@@ -143,9 +143,13 @@ MIT
 - 安装：把整个目录放到主控代理的 skills 目录（见上面的表），复制 `config.example.sh` 到项目的 `.sop/config.sh` 填好，`run_role.sh --probe` 探活，然后在项目根建 `AGENTS.md`。
 - 流程图（中文版）：
 
-  ![三 AI 协作流程](docs/workflow.png)
+  ![三 AI 协作流程](docs/sop-poster.svg)
 
-  交互版 https://happyiosyuan.github.io/lead-coder-designer/workflow.html 。图里 `gf_*` 开头的是作者 iOS 项目自己的辅助脚本，仅作示例。
+  第 2 页：专项工具 / 共享层 / 适用边界
+
+  ![专项工具与适用边界](docs/sop-poster-tools.svg)
+
+  网页版（连线流动 + 每一步的详细说明）https://happyiosyuan.github.io/lead-coder-designer/sop-poster.html ；旧版可切换工具标注的图 https://happyiosyuan.github.io/lead-coder-designer/workflow.html 。图里 `gf_*` 开头的是作者 iOS 项目自己的辅助脚本，仅作示例。
 - **优点**：
   - 写的和审的分开：编码角色每次是只看任务书的新会话，主控审 diff 不带编码上下文，任务书不清楚会立刻暴露；
   - 方向先由用户定：新视觉、大改版先出 2–3 个方向，用户选完才出完整稿；
