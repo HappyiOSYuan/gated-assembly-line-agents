@@ -8,9 +8,13 @@ Which CLI and model plays each role lives in one config file, so you can swap Cu
 
 ## Workflow chart
 
-![Lead × Designer × Coder workflow](docs/workflow-en.png)
+![Lead × Designer × Coder workflow](docs/sop-poster-en.svg)
 
-Interactive version (toggle tool labels): [English](https://happyiosyuan.github.io/lead-coder-designer/workflow-en.html) · [中文](https://happyiosyuan.github.io/lead-coder-designer/workflow.html)
+Page 2: special-purpose tools, shared layer, fit and limits
+
+![Tools, shared layer, fit and limits](docs/sop-poster-tools-en.svg)
+
+Web page: [English](https://happyiosyuan.github.io/lead-coder-designer/sop-poster-en.html) · [中文 (with step-by-step details)](https://happyiosyuan.github.io/lead-coder-designer/sop-poster.html) · older chart with toggleable tool labels: [English](https://happyiosyuan.github.io/lead-coder-designer/workflow-en.html)
 
 The chart is the author's real iOS setup. Labels such as `scope.py`, `review_diff.py`, `design_lint.py` and `run_role.sh` are in this repo; the remaining `gf_*` labels are that project's own helper scripts, shown as examples of what to build for your project.
 
