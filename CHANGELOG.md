@@ -4,6 +4,14 @@
 
 ## English
 
+### 2026-12-18
+- Step ⑧: before handing over, the lead boots the simulator / device, installs the fresh build and launches the app itself; "no simulator running" is no longer a reason to stop (ideally the install script boots one).
+- The per-task "rounds N · found by" acceptance line is dropped. The 12-18 review found the self-reported lines covered only part of the tasks and were written inconsistently; rounds and leaks now come only from transcripts (`gate_report.py rounds --list`, judged from the user's words) plus `runs`. `stats` still reads old lines and the automatic blocked / timeout lines; `session` no longer warns about a missing acceptance line. Workflow charts not redrawn yet (see the last entry below).
+- New compiler warnings: changed files may not carry warnings that are not in the baseline; such a build is not handed over and the install script should refuse it (section 5). Baseline changes only with the user's OK.
+- Spec bundles (⑤): a new module starts from the requirements tool's bundle; its test cases go into the brief. Notes reach tests only after landing on a field (calc / display with examples → automatic cases, the rest → manual checks).
+- Tests (⑦ / ⑧): with unit tests, pure-logic changes get tests by case id and must pass; with UI automation, the lead runs the module's UI tests before handover. Login stays with the user on a dedicated test device (no credentials touched or stored); write-like APIs without stubs are blocked.
+- Workflow charts redrawn: poster gains the warning gate, unit-test and UI-test steps (marked "from the next spec bundle"), lead boots the simulator, acceptance line removed; workflow.html text updated to match.
+
 ### 2026-12-09 (5)
 - Workflow charts: user screenshots are layout reference only; component values come from the component library (`gf-component-library`, wins over ios26-design), and mismatches go to the user. Shown on the user intake node, the task-brief node, design constraints, and both skill lists. Docs sync only.
 
@@ -78,6 +86,14 @@
 ---
 
 ## 中文
+
+### 2026-12-18
+- 第 ⑧ 步：交给用户前，主控自己启动模拟器 / 设备、装好刚编的包、把 App 打开；「没有已启动的模拟器」不再是停下来的理由（最好让安装脚本自己启动一台）。
+- 不再要求每个任务手写「轮次 N · 发现者」验收行。12-18 复查发现自报的行只覆盖一部分任务、写法不一；轮次和漏网改为只从会话日志统计（`gate_report.py rounds --list`，照用户原话判断）加 `runs`。`stats` 仍能读旧记录和脚本自动写的受阻 / 超时行；`session` 不再提醒「验收后没补验收行」。流程图暂未重画（见下方最后一条）。
+- 新增编译警告：改动文件里不在基线里的警告必须为 0，否则不交用户，安装脚本也应拒装（第 5 节）；基线只在用户同意时改。
+- 需求包（⑤）：新模块从需求整理工具的需求包开工，包里的测试用例抄进任务书；说明要先落到字段才进测试（计算 / 展示带例子 → 自动用例，其余 → 人工检查）。
+- 测试（⑦ / ⑧）：有单元测试时，纯逻辑改动按用例 id 写测试并全过；有 UI 自动化时，交用户前主控跑本模块 UI 测试。登录由用户在专用测试设备上手动做（不碰、不记录凭据）；没准备假返回的写操作接口一律拦下。
+- 流程图重画：海报加警告关卡、单元测试和 UI 测试（标「下个新需求包起用」）、主控启动模拟器、删验收行；workflow.html 文字同步。
 
 ### 2026-12-09（5）
 - 流程图：用户给的截图只当布局参考，组件取值按组件库（`gf-component-library`，优先于 ios26-design），和组件库对不上的列出来问用户。体现在用户给图节点、写任务书节点、设计约束和两处 skill 列表。只同步文档。

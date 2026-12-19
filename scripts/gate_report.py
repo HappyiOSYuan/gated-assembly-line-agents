@@ -4,7 +4,7 @@
 
 两种用法：
 
-  1) stats —— 汇总交接文件里的验收行（「轮次 N · 发现者 …」/「rounds N · found by …」）
+  1) stats —— 汇总交接文件里的验收行（2026-12-18 起不再要求手写，只读旧记录和脚本自动写的行）（「轮次 N · 发现者 …」/「rounds N · found by …」）
      python3 -I gate_report.py stats [--file leader-handoff.md] [--archive] [--since YYYY-MM-DD]
      输出：任务数、平均轮次、轮次分布、每个发现者拦下几次、从没拦过的关卡、用户兜底占比。
      用来执行 SKILL.md 第 6 节「用数据删关卡」。
@@ -22,7 +22,7 @@
        - [跳过] 编码轮交给用户前没跑 review_diff；设计轮没跑 design_lint
        - [跳过] 同一任务书派了 ≥3 次，或连续 2 轮被打回后又派第 3 轮 —— 熔断没生效
        - [漏网] 用户打回：列出这一轮跑过的关卡（它们都没拦住）
-       - [提醒] 派编码前没跑 scope start；没编译；主控直接改代码后没审；验收后没补验收行
+       - [提醒] 派编码前没跑 scope start；没编译；主控直接改代码后没审
      每条带 `会话ID#序号`，可直接用 session_search.py --session <ID> --around <序号> 看上下文。
      项目给脚本加了前缀（gf_review_diff.py）也能认；自家派发脚本用 --coder-re / --designer-re 指定。
 
@@ -415,8 +415,6 @@ class Session:
         short = re.sub(r"\s+", " ", text)[:60]
         is_accept = bool(USER_ACCEPT.search(text.strip()))
         if is_accept:
-            if self.accept_at:
-                self.notes.append(("warn", self.accept_at, "验收后没补「轮次 N · 发现者」验收行"))
             self.accept_at = idx
         if not done:
             return
@@ -431,8 +429,6 @@ class Session:
             r.update(end_idx=r["at"], end_kind="end", end_text="")
             self.rounds.append(r)
         self.open = []
-        if self.accept_at:
-            self.notes.append(("warn", self.accept_at, "验收后没补「轮次 N · 发现者」验收行"))
 
         streak = collections.Counter()   # 按角色记连续打回
         for r in sorted(self.rounds, key=lambda x: x["at"]):
