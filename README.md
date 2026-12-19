@@ -129,7 +129,7 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
 
 ## License
 
-MIT
+[AGPL-3.0](LICENSE) (GNU Affero General Public License v3.0). Releases before 2026-12-18 were MIT.
 
 ---
 

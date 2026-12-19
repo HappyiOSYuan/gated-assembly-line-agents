@@ -5,6 +5,7 @@
 ## English
 
 ### 2026-12-18
+- License changed from MIT to AGPL-3.0 (earlier releases stay MIT).
 - Step ⑧: before handing over, the lead boots the simulator / device, installs the fresh build and launches the app itself; "no simulator running" is no longer a reason to stop (ideally the install script boots one).
 - The per-task "rounds N · found by" acceptance line is dropped. The 12-18 review found the self-reported lines covered only part of the tasks and were written inconsistently; rounds and leaks now come only from transcripts (`gate_report.py rounds --list`, judged from the user's words) plus `runs`. `stats` still reads old lines and the automatic blocked / timeout lines; `session` no longer warns about a missing acceptance line. Workflow charts not redrawn yet (see the last entry below).
 - New compiler warnings: changed files may not carry warnings that are not in the baseline; such a build is not handed over and the install script should refuse it (section 5). Baseline changes only with the user's OK.
@@ -88,6 +89,7 @@
 ## 中文
 
 ### 2026-12-18
+- 许可证由 MIT 改为 AGPL-3.0（之前发布的版本仍是 MIT）。
 - 第 ⑧ 步：交给用户前，主控自己启动模拟器 / 设备、装好刚编的包、把 App 打开；「没有已启动的模拟器」不再是停下来的理由（最好让安装脚本自己启动一台）。
 - 不再要求每个任务手写「轮次 N · 发现者」验收行。12-18 复查发现自报的行只覆盖一部分任务、写法不一；轮次和漏网改为只从会话日志统计（`gate_report.py rounds --list`，照用户原话判断）加 `runs`。`stats` 仍能读旧记录和脚本自动写的受阻 / 超时行；`session` 不再提醒「验收后没补验收行」。流程图暂未重画（见下方最后一条）。
 - 新增编译警告：改动文件里不在基线里的警告必须为 0，否则不交用户，安装脚本也应拒装（第 5 节）；基线只在用户同意时改。
