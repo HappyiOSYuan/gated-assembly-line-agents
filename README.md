@@ -1,6 +1,6 @@
 # lead-coder-designer
 
-A model-agnostic SOP skill for running a **lead** agent with two executor agents — a **coder** and a **designer** — on real product work. The lead locates code, writes briefs, reviews diffs and verifies on device; the coder edits code; the designer produces HTML mockups. The user approves design directions and does the final acceptance.
+A model-agnostic SOP skill for running a **lead** agent with two executor agents — a **coder** and a **designer** — on real product work. The lead locates code, writes briefs, reviews diffs, builds, runs the tests and installs the app on the simulator / device; the coder edits code; the designer produces HTML mockups. The user approves design directions and checks the running page.
 
 Which CLI and model plays each role lives in one config file, so you can swap Cursor ↔ Codex ↔ Claude Code ↔ Gemini (agy) ↔ aider without touching the docs. It also works with **a single model** (see "One model only").
 
@@ -70,10 +70,14 @@ Then create an `AGENTS.md` at your project root (roles, rule index, per-task che
 Route by risk first (**Fast**: ≤2 files / clear fix → locate, edit, `review_diff`; **Standard**: features / refactors → skip design; **Full**: new visuals / redesigns → full flow below):
 
 ```
-request → locate → design (Full) → direction gate (user picks) → full mockup
-        → coder brief → coder (isolated scope) → lead review (+ logic self-check)
-        → on-device acceptance → wrap-up & retro → (module doc, on request)
+request (spec bundle, if any) → locate → design (Full) → direction gate (user picks) → full mockup
+        → coder brief (+ the bundle's test cases) → coder (isolated scope)
+        → lead review (+ logic self-check, unit tests) → build: no new warnings in changed files
+        → module UI tests → lead boots the simulator, installs, launches → user checks the page
+        → wrap-up & retro → (module doc, on request)
 ```
+
+Unit and UI tests apply when the project has them. With UI tests, login stays with the user (once, on a dedicated test device); the AI never touches credentials, and write-like APIs without a stub are blocked.
 
 The user commits; the lead never does. Periodically prune stale rules/skills with `scripts/memory_check.py --audit-rules`.
 
@@ -99,7 +103,8 @@ Without a CLI, what you get depends on where the lead runs:
 - **The user picks the direction first**: new visuals and redesigns start with 2–3 directions; the full mockup comes only after the user chooses.
 - **Fast / Standard / Full lanes**: small fixes skip the ceremony, refactors skip design, only redesigns take the full flow.
 - **No model lock-in**: roles live in `config.sh`; swap a model in one line, add a CLI with a ~20-line adapter; quota errors fall back automatically, and `takeover_lead.sh` hands the lead role to another agent.
-- **Scripts as a safety net**: `scope.py`, `review_diff.py` and `design_lint.py` catch out-of-scope edits, debug leftovers, unversioned files and mockup rule breaks.
+- **Scripts as a safety net**: `scope.py`, `review_diff.py` and `design_lint.py` catch out-of-scope edits, debug leftovers, unversioned files and mockup rule breaks; a build with new warnings in the changed files is never handed over.
+- **Tests from the spec**: when a requirements tool produces a spec bundle, its test cases go into the brief, become unit tests by case id, and its manual checks feed the module's UI tests, so the user checks less by hand.
 - **Bounded failure**: two rejected rounds on the same problem trip the circuit breaker (first write down and test the premise both fixes shared, then re-plan or ask the user).
 - **Lessons stick**: pitfalls go into `.agents/MEMORY.md` and project rules, and the relevant ones are copied into the next brief.
 - **Works with one model**: separate sessions, sub-agents, or one session playing all roles, gates kept.
@@ -109,8 +114,8 @@ Without a CLI, what you get depends on where the lead runs:
 - **Not for everything**: skip it for one-off scripts, quick investigations, prototypes, folders without git/svn, or when nobody can build and accept on a device.
 - **Slower and more tokens** than one agent editing directly: the full lane waits on the user twice, and each role call is a fresh session that re-reads the brief and code.
 - **Setup and upkeep**: CLIs to install, log in and probe; `config.sh`, `AGENTS.md` and adapters to maintain.
-- **The user stays in the loop**: directions, builds, acceptance and commits are theirs.
-- **Static checks only**: scripts and screenshots don't prove business logic is right; output is only as good as the brief and the review. Single-session mode B reviews its own work.
+- **The user stays in the loop**: directions, checking the running page, logging in for UI tests and commits are theirs.
+- **Checks cover only what is written down**: scripts, screenshots and tests prove only the cases someone wrote; business logic outside them is still on the brief and the review. Single-session mode B reviews its own work.
 - **Rules pile up**: every pitfall wants a new rule; prune with `memory_check.py --audit-rules` and gate data.
 
 Details: `SKILL.md` §9.
@@ -135,10 +140,11 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
 
 ## 中文
 
-一套**模型不锁死**的多代理协作 SOP：一个主控代理带编码、设计两个执行代理做真实需求。主控定位代码、写任务书、审 diff、上设备验收；编码改代码；设计出 HTML 设计稿；用户选设计方向、做最终验收。
+一套**模型不锁死**的多代理协作 SOP：一个主控代理带编码、设计两个执行代理做真实需求。主控定位代码、写任务书、审 diff、编译、跑测试、启动模拟器装好 App；编码改代码；设计出 HTML 设计稿；用户选设计方向、看运行中的页面做最终验收。
 
 - 谁来演哪个角色、用什么模型，都在 `config.sh` 一个文件里；换模型改一行，换 CLI 加一个约 20 行的适配器。主控额度耗尽时也可用 `scripts/takeover_lead.sh` + 共用 `leader-handoff.md` 平滑接管。
 - 内置**轻/中/重三级分流**（小修直走快车道、重构跳过设计、大改版走完整方向门）、设计稿 6 维打分表（`references/design-review.md`）、动态逻辑自检与最坏数据 UI 压测（`references/ui-stress-test.md`），以及 `.agents/MEMORY.md` 唯一项目记忆体检、规则清理审计（`--audit-rules`）与历史会话检索（`scripts/memory_check.py`、`scripts/session_search.py`），以及无 LLM 关卡诊断（`scripts/gate_report.py`：哪道关卡在拦、哪道在漏、哪道没跑）。
+- **流程**：需求（有需求包就从需求包开工）→ 摸底 → 设计（重装道）→ 方向门 → 完整稿 → 任务书（抄入需求包的相关测试用例）→ 编码 → 审 diff（含逻辑自检、单元测试）→ 编译：改动文件不许有新增警告 → 本模块 UI 测试 → 主控启动模拟器、装好、打开 App → 用户看页面 → 收尾复盘 →（模块文档）。单元测试和 UI 测试在项目有时才跑；UI 测试的登录由用户在专用测试设备上手动做一次，AI 不碰账号密码，没准备假返回的写操作接口一律拦下。
 - **单个模型也能用**，三种方式：
   - 编码和设计填同一个 CLI/模型，分开会话（推荐）；
   - 主控代理能起子代理时（如 Claude Code 的 Agent 工具），把任务书交给子代理，**不需要 CLI 和 config.sh**，上下文同样是分开的；
@@ -159,7 +165,8 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
   - 方向先由用户定：新视觉、大改版先出 2–3 个方向，用户选完才出完整稿；
   - 快 / 标准 / 重装三条车道，小修不走全套，只有大改版走完整流程；
   - 模型不锁死：换模型改 `config.sh` 一行，换 CLI 加约 20 行适配器；额度用完自动换备用模型，主控可用 `takeover_lead.sh` 交接；
-  - 脚本兜底：`scope.py`、`review_diff.py`、`design_lint.py` 查越界改动、调试残留、新文件未入库、设计稿违规；
+  - 脚本兜底：`scope.py`、`review_diff.py`、`design_lint.py` 查越界改动、调试残留、新文件未入库、设计稿违规；改动文件有新增编译警告就不交给用户；
+  - 测试从需求来：有需求包时，测试用例抄进任务书、按用例编号写单元测试，「人工检查」里能自动化的交给 UI 测试，减少人工测试；
   - 出错有上限：同一问题连续 2 轮被打回就熔断，先写下并验证两轮共同依赖的前提，再重查根因或问用户；
   - 经验能沉淀：踩坑写进 `.agents/MEMORY.md` 和项目规则，派任务时抄相关几条；
   - 一个模型也能用（分开会话 / 子代理 / 单会话三角色），关卡都保留。
@@ -167,9 +174,11 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
   - 不适合一次性脚本、临时排查、原型验证、没有 git/svn 的目录，以及没人能编译、上设备验收的场景；
   - 比单代理直接改更慢、更费 token：重装道要等用户两次，每次调起角色都是新会话，要重读任务书和代码；
   - 有接入和维护成本：装 CLI、登录、探活，维护 `config.sh`、`AGENTS.md` 和适配器；
-  - 用户要全程参与：选方向、编译、验收、提交都在用户手里；
-  - 脚本和截图只是静态检查，证明不了业务逻辑对；结果上限取决于任务书和审查质量。
+  - 用户要全程参与：选方向、看页面验收、UI 测试时手动登录、提交都在用户手里；
+  - 脚本、截图和测试只覆盖写下来的用例，用例外的业务逻辑仍靠任务书和审查；结果上限取决于任务书和审查质量。
 - **省 token**：派发前定位到文件:行号、大搜索交给脚本出摘要、规则只点 1–3 条、日志和编译只看结尾、一次一张截图、控制设计变体数量、一个需求一个会话、AGENTS.md 保持短小。详见 `references/token-saving.md`。
 - `SKILL.md` 是英文版，`SKILL.zh-CN.md` 是中文版（想让代理读中文，把它改名为 `SKILL.md`）；模板和参考文档目前是中文；`examples/ios-uikit-swiftui/` 是一个真实 iOS 项目（已脱敏）的接入示例。
 
 更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+许可证：[AGPL-3.0](LICENSE)（2026-12-18 之前发布的版本是 MIT）。
