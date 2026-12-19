@@ -1,12 +1,12 @@
 # lead-coder-designer
 
+<p align="center"><img src="docs/workflow.gif" width="720" alt="Lead × Designer × Coder workflow"></p>
+
 A model-agnostic SOP skill for running a **lead** agent with two executor agents — a **coder** and a **designer** — on real product work. The lead locates code, writes briefs, reviews diffs, builds, runs the tests and installs the app on the simulator / device; the coder edits code; the designer produces HTML mockups. The user approves design directions and checks the running page.
 
 Which CLI and model plays each role lives in one config file, so you can swap Cursor ↔ Codex ↔ Claude Code ↔ Gemini (agy) ↔ aider without touching the docs. It also works with **a single model** (see "One model only").
 
 [中文说明见下方](#中文)
-
-<p align="center"><img src="docs/workflow.gif" width="720" alt="Lead × Designer × Coder workflow"></p>
 
 ## Workflow chart
 
