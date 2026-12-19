@@ -31,7 +31,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 | `scripts/design_lint.py` | Mockup lint: anti-template decoration, external assets, ease-in, content parity vs. old mockup / old source strings |
 | `scripts/memory_check.py` | Check `.agents/MEMORY.md` (line cap, `[tag]`, near-duplicates, dead paths) and `--match` relevant entries into briefs |
 | `scripts/session_search.py` | Search past local session transcripts without an LLM to verify previous user rulings |
-| `scripts/gate_report.py` | Gate diagnosis without an LLM: `stats` over acceptance lines (rounds, which gate caught what, gates that never catch anything); `runs` counts how often each check script ran vs flagged a problem across sessions; `session` lists skipped gates, leaks and breaker violations in a lead transcript with `session#index` evidence |
+| `scripts/gate_report.py` | Gate diagnosis without an LLM: `stats` over handoff records (old acceptance lines, blocked / timeout); `rounds` counts rounds and rejections from transcripts, with `--list` showing the user's own words; `runs` counts how often each check script ran vs flagged a problem across sessions; `session` lists skipped gates, leaks and breaker violations in a lead transcript with `session#index` evidence |
 | `scripts/takeover_lead.sh` | Hand over the lead role to a backup CLI via shared `leader-handoff.md` when quota runs out |
 | `scripts/handoff_rotate.py` | Keep only the last 7 days in `leader-handoff.md`, archive the rest (auto-run by `takeover_lead.sh`) |
 | `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, module doc, rule ↔ enforcer table |

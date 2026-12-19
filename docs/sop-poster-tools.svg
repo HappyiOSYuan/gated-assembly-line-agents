@@ -1,10 +1,10 @@
 <svg viewBox="0 0 1477 1267" width="1477" height="1267" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img"><style>.mxEdgeFlow { animation: mxEdgeFlow 0.5s linear infinite; }@keyframes mxEdgeFlow { to { stroke-dashoffset: -16; } }
-@keyframes ge-flow-animation-rOZa549Mi22hAqel85i_ {
+@keyframes ge-flow-animation-Jsvark9-yDUVSSCjU3VU {
   to {
     stroke-dashoffset: 0;
   }
 }
-@keyframes ge-flow-animation-rOZa549Mi22hAqel85i_-ring {
+@keyframes ge-flow-animation-Jsvark9-yDUVSSCjU3VU-ring {
   from {
     stroke-dashoffset: 101;
   }
@@ -12,7 +12,7 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes ge-flow-animation-rOZa549Mi22hAqel85i_-ring-once {
+@keyframes ge-flow-animation-Jsvark9-yDUVSSCjU3VU-ring-once {
   from {
     stroke-dashoffset: 0;
   }
@@ -21,7 +21,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [style*="ge-flow-animation-rOZa549Mi22hAqel85i_"] {
+  [style*="ge-flow-animation-Jsvark9-yDUVSSCjU3VU"] {
     animation: none !important;
   }
 }
