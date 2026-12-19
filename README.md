@@ -142,6 +142,8 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
 
 ## 中文
 
+<p align="center"><img src="docs/workflow.gif" width="720" alt="主控 × 设计 × 编码 协作流程"></p>
+
 一套**模型不锁死**的多代理协作 SOP：一个主控代理带编码、设计两个执行代理做真实需求。主控定位代码、写任务书、审 diff、编译、跑测试、启动模拟器装好 App；编码改代码；设计出 HTML 设计稿；用户选设计方向、看运行中的页面做最终验收。
 
 - 谁来演哪个角色、用什么模型，都在 `config.sh` 一个文件里；换模型改一行，换 CLI 加一个约 20 行的适配器。主控额度耗尽时也可用 `scripts/takeover_lead.sh` + 共用 `leader-handoff.md` 平滑接管。
