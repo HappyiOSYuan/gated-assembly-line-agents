@@ -6,6 +6,8 @@ Which CLI and model plays each role lives in one config file, so you can swap Cu
 
 [中文说明见下方](#中文)
 
+<p align="center"><img src="docs/workflow.gif" width="720" alt="Lead × Designer × Coder workflow"></p>
+
 ## Workflow chart
 
 ![Lead × Designer × Coder workflow](docs/sop-poster-en.svg)
