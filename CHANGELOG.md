@@ -4,6 +4,11 @@
 
 ## English
 
+### 2026-12-18 (2)
+- Unit tests without a test target: pure logic files + tests compiled and run on the command line against the spec's case ids (exit 0 pass / 1 fail / 3 missing tests). UI tests in a standalone project that drives the installed app by bundle id, with stubs injected at launch; login is the user's, once, on a dedicated simulator.
+- Simulator builds are signed locally (not with signing disabled): without the keychain entitlement the login token was never stored, so every install asked for a new login.
+- Workflow poster: the unit-test and UI-test steps are no longer marked "planned"; they name the tools.
+
 ### 2026-12-18
 - License changed from MIT to AGPL-3.0 (earlier releases stay MIT).
 - Step ⑧: before handing over, the lead boots the simulator / device, installs the fresh build and launches the app itself; "no simulator running" is no longer a reason to stop (ideally the install script boots one).
@@ -87,6 +92,11 @@
 ---
 
 ## 中文
+
+### 2026-12-18（2）
+- 单元测试不建测试 target：纯逻辑文件和测试用命令行编译直接跑，按需求包的用例 id 对照（退出码 0 全过 / 1 有失败 / 3 缺测试）。UI 测试放独立工程，用 bundle id 驱动已装好的 App，启动时注入假返回；登录由用户在专用模拟器上手动做一次。
+- 模拟器包改为本地签名，不再关签名：关签名时包里没有钥匙串权限，登录凭证存不住，每次装包都要重新登录。
+- 流程海报：单元测试、UI 测试两步不再标「计划」，写明用的工具。
 
 ### 2026-12-18
 - 许可证由 MIT 改为 AGPL-3.0（之前发布的版本仍是 MIT）。
