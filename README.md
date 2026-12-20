@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/workflow.gif" width="720" alt="Lead × Designer × Coder workflow"></p>
 
-A model-agnostic SOP skill for running a **lead** agent with two executor agents — a **coder** and a **designer** — on real product work. The lead locates code, writes briefs, reviews diffs, builds, runs the tests and installs the app on the simulator / device; the coder edits code; the designer produces HTML mockups. The user approves design directions and checks the running page.
+A model-agnostic workflow skill for running a **lead** agent with two executor agents — a **coder** and a **designer** — on real product work. The lead locates code, writes briefs, reviews diffs, builds, runs the tests and installs the app on the simulator / device; the coder edits code; the designer produces HTML mockups. The user approves design directions and checks the running page.
 
 Which CLI and model plays each role lives in one config file, so you can swap Cursor ↔ Codex ↔ Claude Code ↔ Gemini (agy) ↔ aider without touching the docs. It also works with **a single model** (see "One model only").
 
@@ -24,7 +24,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 
 | Path | Purpose |
 |---|---|
-| `SKILL.md` | The SOP the lead agent follows (English); Chinese: `SKILL.zh-CN.md` |
+| `SKILL.md` | The workflow the lead agent follows (English); Chinese: `SKILL.zh-CN.md` |
 | `config.example.sh` | Role → adapter / model / fallback models |
 | `scripts/run_role.sh` | Run the coder or designer; auto-falls back to the next model when quota runs out; per-run timeout; flags commits/pushes made during the run; `--probe` health check |
 | `scripts/adapters/` | One small file per CLI: `cursor-agent`, `codex`, `claude`, `agy`, `aider` |
@@ -142,7 +142,7 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
 
 ## 中文
 
-一套**模型不锁死**的多代理协作 SOP：一个主控代理带编码、设计两个执行代理做真实需求。主控定位代码、写任务书、审 diff、编译、跑测试、启动模拟器装好 App；编码改代码；设计出 HTML 设计稿；用户选设计方向、看运行中的页面做最终验收。
+一套**模型不锁死**的多代理协作工作流：一个主控代理带编码、设计两个执行代理做真实需求。主控定位代码、写任务书、审 diff、编译、跑测试、启动模拟器装好 App；编码改代码；设计出 HTML 设计稿；用户选设计方向、看运行中的页面做最终验收。
 
 - 谁来演哪个角色、用什么模型，都在 `config.sh` 一个文件里；换模型改一行，换 CLI 加一个约 20 行的适配器。主控额度耗尽时也可用 `scripts/takeover_lead.sh` + 共用 `leader-handoff.md` 平滑接管。
 - 内置**轻/中/重三级分流**（小修直走快车道、重构跳过设计、大改版走完整方向门）、设计稿 6 维打分表（`references/design-review.md`）、动态逻辑自检与最坏数据 UI 压测（`references/ui-stress-test.md`），以及 `.agents/MEMORY.md` 唯一项目记忆体检、规则清理审计（`--audit-rules`）与历史会话检索（`scripts/memory_check.py`、`scripts/session_search.py`），以及无 LLM 关卡诊断（`scripts/gate_report.py`：哪道关卡在拦、哪道在漏、哪道没跑）。
