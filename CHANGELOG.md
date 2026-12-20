@@ -64,7 +64,7 @@
 - **Always build before handing over**: any code change gets one incremental build of the changed module; a failing build never reaches the user (replaces "small changes skip the build").
 - **Circuit breaker covers behaviour classes**: a second bug in the same module and the same kind of behaviour (back / save / refresh / delete) counts as round 2 — write a state table (screen × action → keep / roll back / delete), get the user's OK, then fix every path at once.
 - **Prune gates with data**: log `rounds N · found by` on every acceptance; after 1–2 weeks drop gates that never catch anything; no new process rules until the data exists.
-- **Keep the SOP small**: AGENTS.md line cap (move details into skills/rules), rules audit after every milestone, and `scripts/handoff_rotate.py` keeps only the last 7 days of `leader-handoff.md`.
+- **Keep the workflow small**: AGENTS.md line cap (move details into skills/rules), rules audit after every milestone, and `scripts/handoff_rotate.py` keeps only the last 7 days of `leader-handoff.md`.
 - Role table: the lead's "no product code edits" now notes the fast-lane exception; two new pitfalls.
 - **Where it fits, and what it costs**: new `SKILL.md` §9 (good/poor fit, costs, limits), a Limitations section here, and a matching band at the bottom of the workflow chart.
 - **Pros and cons, saving tokens**: two new README sections; `references/token-saving.md` now says "build on every code change, read only the summary" (was "small changes skip the build").
@@ -87,7 +87,7 @@
 - Added design thinking (restate need, 4 form questions, direction cards, overreach check), keep-skeleton rule for redesigning shipped pages, module doc workflow, and new pitfalls.
 
 ### 2026-10-31
-- Initial release: model-agnostic lead/coder/designer SOP, CLI adapters, `scope.py` / `review_diff.py` / `design_lint.py`, single-model modes, and bilingual interactive workflow charts.
+- Initial release: model-agnostic lead/coder/designer workflow, CLI adapters, `scope.py` / `review_diff.py` / `design_lint.py`, single-model modes, and bilingual interactive workflow charts.
 
 ---
 
@@ -153,7 +153,7 @@
 - **改了代码就编译**：任何代码改动都先增量编译改动模块一次，编译失败不交给用户（取代「小改动不编译」）。
 - **熔断覆盖同类行为**：同一模块同一类行为（返回 / 保存 / 刷新 / 删除）第二次出 bug 就算第 2 轮——先出状态表（页面 × 操作 → 保留 / 回滚 / 删除），用户确认后一次修全。
 - **用数据删关卡**：每次验收记「轮次 N · 发现者」，攒 1–2 周后删掉从不拦截的关卡；攒够数据前不新增流程规则。
-- **控制 SOP 体量**：AGENTS.md 设行数上限（细节挪进 skill / 规则）、每个里程碑后审计规则、`scripts/handoff_rotate.py` 让交接文件只留最近 7 天。
+- **控制工作流体量**：AGENTS.md 设行数上限（细节挪进 skill / 规则）、每个里程碑后审计规则、`scripts/handoff_rotate.py` 让交接文件只留最近 7 天。
 - 分工表注明主控「不改业务代码」的快车道例外；踩坑表新增 2 条。
 - **适用边界与代价**：`SKILL.zh-CN.md` 新增 §9（适合/不适合、代价、局限），README 补对应小节，流程图底部加同名区块。
 - **优缺点、省 token**：README 新增两部分；`references/token-saving.md` 第 4 条改为「改了代码就编译，只看汇总」（原为「小改动不编译」）。
@@ -168,7 +168,7 @@
 - **第一性原理流程升级**：
   - **轻 / 中 / 重三级分流**：小修走快车道、重构走标准道、大改版走重装道。
   - **轻量级动态逻辑自检**：涉及数据解析、参数拼接、格式化、分页边界时，喊用户编译前先跑单测或命令行断言，并逐请求核对失败分支。
-  - **规则与技能定期清理（`memory_check.py --audit-rules`）**：扫描失效路径、超 300 行偏长文件与久未更新规则，防止 SOP 熵增。
+  - **规则与技能定期清理（`memory_check.py --audit-rules`）**：扫描失效路径、超 300 行偏长文件与久未更新规则，防止工作流熵增。
   - **连续 2 轮熔断机制**：同一阶段连续 2 轮被打回立即停手重查根因、必要时回滚或升级问用户，禁止盲派第 3 轮。
 - **中英文流程图更新（`docs/workflow*.html/.png`）**：同步全部新工具与关卡，步骤 7（提交收尾）改暖琥珀色、步骤 8（模块文档）改靛紫色，去除具体模型名，并在退回红线标注「`≤2 轮熔断`」。
 
@@ -176,4 +176,4 @@
 - 新增设计思路（重述需求、form 四问、方向卡、过头检查）、已上线页面改版保留骨架约定、模块文档流程及新踩坑条目。
 
 ### 2026-10-31
-- 首个版本发布：模型不锁死的三角色 SOP、CLI 适配器、`scope.py` / `review_diff.py` / `design_lint.py`、单模型用法与中英文交互流程图。
+- 首个版本发布：模型不锁死的三角色工作流、CLI 适配器、`scope.py` / `review_diff.py` / `design_lint.py`、单模型用法与中英文交互流程图。
