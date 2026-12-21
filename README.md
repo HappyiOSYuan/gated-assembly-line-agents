@@ -34,7 +34,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 | `scripts/memory_check.py` | Check `.agents/MEMORY.md` (line cap, `[tag]`, near-duplicates, dead paths) and `--match` relevant entries into briefs |
 | `scripts/session_search.py` | Search past local session transcripts without an LLM to verify previous user rulings |
 | `scripts/gate_report.py` | Gate diagnosis without an LLM: `stats` over handoff records (old acceptance lines, blocked / timeout); `rounds` counts rounds and rejections from transcripts, with `--list` showing the user's own words; `runs` counts how often each check script ran vs flagged a problem across sessions; `session` lists skipped gates, leaks and breaker violations in a lead transcript with `session#index` evidence |
-| `scripts/hooks/dispatch_guard.py` | Optional Claude Code hook: no coder dispatch without a fresh `scope start`; the 3rd dispatch of the same brief in a session asks the user first |
+| `scripts/hooks/dispatch_guard.py` | Optional Claude Code hook on script and sub-agent dispatches: in svn, no coder dispatch without a fresh `scope start`; the 3rd dispatch of the same brief in a session asks the user first |
 | `scripts/takeover_lead.sh` | Hand over the lead role to a backup CLI via shared `leader-handoff.md` when quota runs out |
 | `scripts/handoff_rotate.py` | Keep only the last 7 days in `leader-handoff.md`, archive the rest (auto-run by `takeover_lead.sh`) |
 | `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, module doc, rule ↔ enforcer table |
@@ -146,7 +146,7 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
 一套**模型不锁死**的多代理协作工作流：一个主控代理带编码、设计两个执行代理做真实需求。主控定位代码、写任务书、审 diff、编译、跑测试、启动模拟器装好 App；编码改代码；设计出 HTML 设计稿；用户选设计方向、看运行中的页面做最终验收。
 
 - 谁来演哪个角色、用什么模型，都在 `config.sh` 一个文件里；换模型改一行，换 CLI 加一个约 20 行的适配器。主控额度耗尽时也可用 `scripts/takeover_lead.sh` + 共用 `leader-handoff.md` 平滑接管。
-- 内置**轻/中/重三级分流**（小修直走快车道、重构跳过设计、大改版走完整方向门）、设计稿 6 维打分表（`references/design-review.md`）、动态逻辑自检与最坏数据 UI 压测（`references/ui-stress-test.md`），以及 `.agents/MEMORY.md` 唯一项目记忆体检、规则清理审计（`--audit-rules`）与历史会话检索（`scripts/memory_check.py`、`scripts/session_search.py`），以及无 LLM 关卡诊断（`scripts/gate_report.py`：哪道关卡在拦、哪道在漏、哪道没跑），以及可选的 Claude Code 派发 hook（`scripts/hooks/dispatch_guard.py`：派编码前没 `scope start` 就拒绝，同一任务书第 3 次派发先问用户）。
+- 内置**轻/中/重三级分流**（小修直走快车道、重构跳过设计、大改版走完整方向门）、设计稿 6 维打分表（`references/design-review.md`）、动态逻辑自检与最坏数据 UI 压测（`references/ui-stress-test.md`），以及 `.agents/MEMORY.md` 唯一项目记忆体检、规则清理审计（`--audit-rules`）与历史会话检索（`scripts/memory_check.py`、`scripts/session_search.py`），以及无 LLM 关卡诊断（`scripts/gate_report.py`：哪道关卡在拦、哪道在漏、哪道没跑），以及可选的 Claude Code 派发 hook（`scripts/hooks/dispatch_guard.py`：脚本和子代理派发都管；svn 项目派编码前没 `scope start` 就拒绝，同一任务书第 3 次派发先问用户）。
 - **流程**：需求（有需求包就从需求包开工）→ 摸底 → 设计（重装道）→ 方向门 → 完整稿 → 任务书（抄入需求包的相关测试用例）→ 编码 → 审 diff（含逻辑自检、单元测试）→ 编译：改动文件不许有新增警告 → 本模块 UI 测试 → 主控启动模拟器、装好、打开 App → 用户看页面 → 收尾复盘 →（模块文档）。单元测试和 UI 测试在项目有时才跑；UI 测试的登录由用户在专用测试设备上手动做一次，AI 不碰账号密码，没准备假返回的写操作接口一律拦下。
 - **单个模型也能用**，三种方式：
   - 编码和设计填同一个 CLI/模型，分开会话（推荐）；

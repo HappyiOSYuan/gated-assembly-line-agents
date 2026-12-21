@@ -4,6 +4,11 @@
 
 ## English
 
+### 2026-12-21
+- **Sub-agent dispatch is a regular method** (A2), not a fallback. `dispatch_guard.py` now also sees Agent / Task calls (register with matcher `Bash|Agent|Task`) and `gate_report.py` counts them as coder / designer rounds. Roles come from the brief named in the prompt (`tasks/code-*.md` / `tasks/design-*.md`) or "coder" / "designer" in the description (`scripts/dispatch_roles.py`); read-only sub-agents (Explore, Plan …) are not dispatches. `rounds` splits each role into sub-agent vs script. Why: on OpenSvn (12-15 → 12-21) 71 coder and 28 designer dispatches were sub-agents, and the report saw only the 7 script dispatches.
+- **Isolation follows the version control**: git = task branch / worktree + PR; svn = `scope.py` + changelist. The hook checks `scope start` only inside an svn working copy (`--scope auto`, the default; `on` / `off` to override), and `gate_report session` no longer warns about a missing `scope start` in git sessions. OpenSvn ran `scope.py` once in 45 PRs; the branch was the real isolation.
+- Fix: `gate_report.py` missed background-task completion notices, which newer Claude Code logs as queue / attachment records, so background rounds looked unfinished (OpenSvn: 63 of 71 coder rounds "no feedback" → 3).
+
 ### 2026-12-20
 - **Dispatch hook (`scripts/hooks/dispatch_guard.py`)**, the first gate the harness enforces instead of the lead: a Claude Code PreToolUse hook on Bash. A coder dispatch with no fresh `scope start` since the previous dispatch is denied (a `start` in the same command counts; a snapshot rewritten by `scope.py end` does not); the 3rd dispatch of the same brief in one session asks the user (the circuit breaker). Only calls in command position count, so `grep` / `sed` on the script do not. `--coder-re` for project dispatch scripts, `--scope-dir` for another snapshot folder, `SOP_HOOKS_OFF=1` turns it off, and any hook error lets the command through.
 - Why these two: `gate_report.py` over 51 lead sessions since 11-20 found ~14 dispatches with no `scope start` and 3 breaker failures (one brief sent 5 times). `review_diff` was skipped only twice, so it gets no hook for now.
@@ -98,6 +103,11 @@
 ---
 
 ## 中文
+
+### 2026-12-21
+- **子代理派发升为正式方式**（A2），不再是备选。`dispatch_guard.py` 也管 Agent / Task 调用（注册时 matcher 写 `Bash|Agent|Task`），`gate_report.py` 把它们算成编码 / 设计轮次。角色看 prompt 里的任务书名（`tasks/code-*.md` / `tasks/design-*.md`）或 description 里的 coder / designer（`scripts/dispatch_roles.py`）；只读子代理（Explore、Plan 等）不算派发。`rounds` 每个角色分开列子代理 / 脚本。原因：OpenSvn（12-15 → 12-21）编码 71 次、设计 28 次都是子代理，报告只看到走脚本的 7 次。
+- **隔离跟着版本库走**：git = 任务分支 / worktree + PR；svn = `scope.py` + changelist。hook 只在 svn 工作副本里查 `scope start`（默认 `--scope auto`，可用 `on` / `off` 改），`gate_report session` 对 git 会话不再提示没跑 `scope start`。OpenSvn 45 个 PR 只跑过 1 次 `scope.py`，真正的隔离是分支。
+- 修复：新版 Claude Code 把后台任务的完成通知记成队列 / 附件记录，`gate_report.py` 没认出来，后台轮次都像没结束（OpenSvn 编码 71 轮里 63 轮「没等到反馈」→ 3 轮）。
 
 ### 2026-12-20
 - **派发 hook（`scripts/hooks/dispatch_guard.py`）**：第一道由工具强制、不靠主控自觉的关卡，是 Claude Code 的 Bash PreToolUse hook。上次派编码之后没有新的 `scope start` 就拒绝派发（同一条命令里先 `start` 也算；`scope.py end` 重写过的快照不算）；同一会话里同一份任务书第 3 次派发先问用户（熔断）。只认在命令位置调用的派发脚本，`grep` / `sed` 脚本文件不算。项目派发脚本用 `--coder-re`，快照目录不同用 `--scope-dir`，`SOP_HOOKS_OFF=1` 关掉，hook 自己出错一律放行。
