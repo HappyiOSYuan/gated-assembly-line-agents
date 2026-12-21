@@ -14,6 +14,8 @@
                    [--build-re 正则] [--coder-re 正则] [--designer-re 正则] [--json]
 
      怎么切轮次：一次派发（run_role.sh / 项目自己的派发脚本 / 子代理 / 主控直接改代码）开一轮；
+     子代理（Agent / Task）按 dispatch_roles.py 认成编码 / 设计（prompt 里的 tasks/code-*.md、description 里的 coder 等），
+     和脚本派发一样查关卡；认不出角色的记 subagent，不查。
      后台任务等到它的完成通知，前台任务立即算完成；完成后的下一条用户消息就是用户对这一轮的反馈。
      派发到用户反馈之间跑过的检查都算这一轮的关卡；任务书里写明让执行代理收尾时跑的检查、
      主控读派发日志（tail/cat *.log / *.output）时看到的检查摘要也算（报告里标「执行方」）。
@@ -22,7 +24,7 @@
        - [跳过] 编码轮交给用户前没跑 review_diff；设计轮没跑 design_lint
        - [跳过] 同一任务书派了 ≥3 次，或连续 2 轮被打回后又派第 3 轮 —— 熔断没生效
        - [漏网] 用户打回：列出这一轮跑过的关卡（它们都没拦住）
-       - [提醒] 派编码前没跑 scope start；没编译；主控直接改代码后没审
+       - [提醒] 派编码前没跑 scope start（只查 svn 项目；git 靠分支 / PR 隔离）；没编译；主控直接改代码后没审
      每条带 `会话ID#序号`，可直接用 session_search.py --session <ID> --around <序号> 看上下文。
      项目给脚本加了前缀（gf_review_diff.py）也能认；自家派发脚本用 --coder-re / --designer-re 指定。
 
@@ -51,6 +53,9 @@ import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dispatch_roles import agent_role, vcs_of  # noqa: E402
 
 # ======================= stats =======================
 
@@ -295,6 +300,10 @@ def events(path):
             except ValueError:
                 continue
             if d.get("type") not in ("user", "assistant") or d.get("isMeta"):
+                # 新版 Claude Code 把后台任务的完成通知记成 queue-operation / attachment，不是用户消息
+                if "<task-notification>" in line:
+                    for tid in NOTIFY_ID.findall(line):
+                        yield idx, "notify", "", tid
                 continue
             content = (d.get("message") or {}).get("content")
             t = text_of(content).strip()
@@ -315,8 +324,23 @@ def events(path):
                         yield idx, "tool:" + b.get("name", ""), b.get("input") or {}, b.get("id")
 
 
+def session_cwd(path):
+    """会话第一条记录里的工作目录（判断项目用 git 还是 svn）。"""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                cwd = json.loads(line).get("cwd")
+            except (ValueError, AttributeError):
+                continue
+            if cwd:
+                return cwd
+    return None
+
+
 class Session:
-    def __init__(self, a):
+    def __init__(self, a, cwd=None):
+        self.cwd = cwd
+        self.vcs = vcs_of(cwd) if cwd and os.path.isdir(cwd) else None   # None = 不知道，照旧查 scope
         self.build_re = re.compile(a.build_re or DEFAULT_BUILD)
         self.coder_re = re.compile(a.coder_re) if a.coder_re else None
         self.designer_re = re.compile(a.designer_re) if a.designer_re else None
@@ -330,9 +354,9 @@ class Session:
         self.cmd_of = {}          # tool_use_id → 命令（用来认「读派发日志」的结果）
 
     # ---- 轮次 ----
-    def start(self, kind, brief, idx, tid, background):
+    def start(self, kind, brief, idx, tid, background, via="script"):
         r = dict(kind=kind, brief=short_path(brief) or "?", at=idx, tid=tid, done=not background,
-                 gates=set(self.loose), by_exec=set())
+                 gates=set(self.loose), by_exec=set(), via=via)
         if brief in self.briefs:
             r["by_exec"] = gates_in(self.briefs[brief], self.build_re)
         self.loose = set()
@@ -389,8 +413,12 @@ class Session:
                     self.seen_build = True
             self.add_gates(hit)
         elif kind in ("tool:Agent", "tool:Task"):
-            self.start("subagent", (payload.get("description") or "?")[:40], idx, tid,
-                       bool(payload.get("run_in_background")))
+            role, brief = agent_role(payload, self.cwd)
+            if role is None and (payload.get("subagent_type") or "").lower() in ("explore", "plan", "web-fetch",
+                                                                                  "claude-code-guide", "statusline-setup"):
+                return   # 只读子代理：查资料，不是派活
+            self.start(role or "subagent", brief or (payload.get("description") or "?")[:40], idx, tid,
+                       bool(payload.get("run_in_background")), via="agent")
         elif kind in EDIT_TOOLS:
             fp = os.path.expanduser(payload.get("file_path", "") or payload.get("notebook_path", ""))
             body = payload.get("content") or payload.get("new_string") or ""
@@ -438,7 +466,7 @@ class Session:
                 self.notes.append(("error", r["at"], f"连续 2 轮被打回后又派了 {who} —— 熔断没生效（先查根因 / 状态表 / 问用户）"))
                 streak[r["kind"]] = 0
             if r["kind"] == "coder":
-                if "scope_start" not in g:
+                if "scope_start" not in g and self.vcs != "git":
                     self.notes.append(("warn", r["at"], f"派编码 {who} 前没跑 scope start"))
                 if handed and "review_diff" not in g:
                     if "review_diff" in ex:
@@ -476,7 +504,7 @@ def cmd_session(a):
         print("没找到会话（用 --project / --file 指定）")
         return 1
     sid = os.path.basename(path)[:8]
-    s = Session(a)
+    s = Session(a, session_cwd(path))
     for ev in events(path):
         s.feed(*ev)
     s.finish()
@@ -490,7 +518,8 @@ def cmd_session(a):
         ), ensure_ascii=False, indent=1))
         return 1 if has_error else 0
 
-    kinds = collections.Counter(r["kind"] for r in s.rounds)
+    kinds = collections.Counter(r["kind"] + ("(子代理)" if r.get("via") == "agent" and r["kind"] != "subagent" else "")
+                                for r in s.rounds)
     ends = collections.Counter(r["end_kind"] for r in s.rounds)
     print(f"会话 {sid}  {path}")
     print(f"轮次 {len(s.rounds)}（" + " · ".join(f"{k} {v}" for k, v in kinds.items()) + "）；"
@@ -532,16 +561,18 @@ def cmd_rounds(a):
         print(f"没找到会话（项目 {', '.join(projs)}）")
         return 0
     tally = collections.defaultdict(collections.Counter)
+    via = collections.defaultdict(collections.Counter)
     briefs = collections.Counter()
     listing = []
     for f in files:
-        s = Session(a)
+        s = Session(a, session_cwd(f))
         for ev in events(f):
             s.feed(*ev)
         s.finish()
         for r in s.rounds:
             if r["kind"] in ("coder", "designer", "lead-edit"):
                 tally[r["kind"]][r["end_kind"]] += 1
+                via[r["kind"]][r.get("via", "script")] += 1
                 if r["kind"] in ("coder", "designer") and r["brief"] != "?":
                     briefs[r["brief"]] += 1
                 if a.list and r["end_kind"] != "end":
@@ -558,7 +589,9 @@ def cmd_rounds(a):
         tot_fb += fb
         tot_rej += c["reject"]
         rate = f"，交给用户的轮次里打回 {c['reject'] / fb:.0%}" if fb else ""
-        print(f"  {name[k]:<6} {n:>4} 轮：打回 {c['reject']} · 验收 {c['accept']} · 其他回复 {c['user']} · 没等到反馈 {c['end']}{rate}")
+        sub = via[k].get("agent", 0)
+        how = f"（子代理 {sub} · 脚本 {n - sub}）" if k != "lead-edit" else ""
+        print(f"  {name[k]:<6} {n:>4} 轮{how}：打回 {c['reject']} · 验收 {c['accept']} · 其他回复 {c['user']} · 没等到反馈 {c['end']}{rate}")
     if tot_fb:
         print(f"  合计：交给用户 {tot_fb} 轮，被打回 {tot_rej}（{tot_rej / tot_fb:.0%}）")
     multi = {b: n for b, n in briefs.items() if n >= 2}
@@ -568,7 +601,8 @@ def cmd_rounds(a):
         mark = {"reject": "打回", "accept": "验收", "user": "  ? "}
         print("\n逐轮（日期 会话#序号 [判断] 种类 任务书 → 用户下一句原话）；「?」的请照原话判断：漏网 bug / 口味 / 新需求 / 无关")
         for d, sid, r in listing:
-            print(f"  {d} {sid}#{r['end_idx']:<4} [{mark[r['end_kind']]}] {r['kind']:<9} {r['brief'][:34]:<34} → {r['end_text']}")
+            k = r["kind"] + ("·子" if r.get("via") == "agent" else "")
+            print(f"  {d} {sid}#{r['end_idx']:<4} [{mark[r['end_kind']]}] {k:<9} {r['brief'][:34]:<34} → {r['end_text']}")
     print("\n和 `stats` 的自报数字对照：日志打回率明显高于自报的返工率（1 − 一次通过率），说明验收行少记了轮次。")
     print("「打回」「验收」按用户原话的关键词判断；修复轮常换新任务书名，所以按任务书合并只是下限。")
     return 0
