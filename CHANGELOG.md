@@ -5,6 +5,9 @@
 ## English
 
 ### 2026-12-21
+- **Unit tests in the install gate** (⑦): the install / handover script runs the tests of every changed module that has them and refuses to build or install when they fail. First applied in the iOS example project (trunk is svn, so it has no CI merge gate; this is its local equivalent).
+- Backlog reordered after a first-principles review: unit tests' first real use → executable checks as the main gate → split by "prototype or not" → CI merge gate for git projects.
+
 - **Sub-agent dispatch is a regular method** (A2), not a fallback. `dispatch_guard.py` now also sees Agent / Task calls (register with matcher `Bash|Agent|Task`) and `gate_report.py` counts them as coder / designer rounds. Roles come from the brief named in the prompt (`tasks/code-*.md` / `tasks/design-*.md`) or "coder" / "designer" in the description (`scripts/dispatch_roles.py`); read-only sub-agents (Explore, Plan …) are not dispatches. `rounds` splits each role into sub-agent vs script. Why: on OpenSvn (12-15 → 12-21) 71 coder and 28 designer dispatches were sub-agents, and the report saw only the 7 script dispatches.
 - **Isolation follows the version control**: git = task branch / worktree + PR; svn = `scope.py` + changelist. The hook checks `scope start` only inside an svn working copy (`--scope auto`, the default; `on` / `off` to override), and `gate_report session` no longer warns about a missing `scope start` in git sessions. OpenSvn ran `scope.py` once in 45 PRs; the branch was the real isolation.
 - Fix: `gate_report.py` missed background-task completion notices, which newer Claude Code logs as queue / attachment records, so background rounds looked unfinished (OpenSvn: 63 of 71 coder rounds "no feedback" → 3).
@@ -105,6 +108,9 @@
 ## 中文
 
 ### 2026-12-21
+- **单测进装包关卡**（⑦）：装包 / 交付脚本对每个有测试的改动模块自动跑单测，不过就不编译、不装包。先在 iOS 示例项目上用（trunk 是 svn，没有 CI 合并门，这就是它的本地替代）。
+- 第一性原理复盘后调整 backlog 顺序：单测首次真用 → 可执行检查当主关卡 → 按有没有原型分流 → git 项目过 CI 才合并。
+
 - **子代理派发升为正式方式**（A2），不再是备选。`dispatch_guard.py` 也管 Agent / Task 调用（注册时 matcher 写 `Bash|Agent|Task`），`gate_report.py` 把它们算成编码 / 设计轮次。角色看 prompt 里的任务书名（`tasks/code-*.md` / `tasks/design-*.md`）或 description 里的 coder / designer（`scripts/dispatch_roles.py`）；只读子代理（Explore、Plan 等）不算派发。`rounds` 每个角色分开列子代理 / 脚本。原因：OpenSvn（12-15 → 12-21）编码 71 次、设计 28 次都是子代理，报告只看到走脚本的 7 次。
 - **隔离跟着版本库走**：git = 任务分支 / worktree + PR；svn = `scope.py` + changelist。hook 只在 svn 工作副本里查 `scope start`（默认 `--scope auto`，可用 `on` / `off` 改），`gate_report session` 对 git 会话不再提示没跑 `scope start`。OpenSvn 45 个 PR 只跑过 1 次 `scope.py`，真正的隔离是分支。
 - 修复：新版 Claude Code 把后台任务的完成通知记成队列 / 附件记录，`gate_report.py` 没认出来，后台轮次都像没结束（OpenSvn 编码 71 轮里 63 轮「没等到反馈」→ 3 轮）。
