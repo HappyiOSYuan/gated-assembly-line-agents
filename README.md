@@ -37,7 +37,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 | `scripts/hooks/dispatch_guard.py` | Optional Claude Code hook on script and sub-agent dispatches: in svn, no coder dispatch without a fresh `scope start`; the 3rd dispatch of the same brief in a session asks the user first |
 | `scripts/takeover_lead.sh` | Hand over the lead role to a backup CLI via shared `leader-handoff.md` when quota runs out |
 | `scripts/handoff_rotate.py` | Keep only the last 7 days in `leader-handoff.md`, archive the rest (auto-run by `takeover_lead.sh`) |
-| `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, module doc, rule ↔ enforcer table |
+| `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, self-test checklist, module doc, rule ↔ enforcer table |
 | `references/` | Design gate, 6-dimension design review rubric, review checklist, worst-case UI stress test, runtime verification, memory & lead handover, token saving, pitfalls, module doc |
 | `examples/ios-uikit-swiftui/` | A real (redacted) iOS project setup |
 

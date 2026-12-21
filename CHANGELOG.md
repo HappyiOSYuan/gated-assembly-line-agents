@@ -4,6 +4,11 @@
 
 ## English
 
+### 2026-12-21 (2)
+- **Self-test checklist at handover** (⑧, `templates/self-test.md`): the lead marks every check as "verified by AI" (with evidence; stub-based rows flagged) or "needs a human" (with the reason). The user looks only at the second group plus 1–2 random verified rows as a calibration sample. A row is verified only when its expected result comes from a source the AI did not write (spec bundle, the user's rulings, the API doc).
+- **Testing moves from the user to the AI, step by step** (user goal, 12-21). The user's role shifts to defining what is correct, checking what the AI cannot or should not check (decided by cost and stakes, not only capability), and sampling. Ratchet: every user-found problem the AI could have tested gets a test in the fix round. Measured at review time: AI-testable problems the user found, "needs a human" rows per handover, and the miss rate in the sample. The sample never drops to zero.
+- Why: a first-principles review of the goal found three risks in "AI tests, the user gets the rest": self-graded tests without an independent oracle, deciding by capability instead of cost and stakes, and a shrinking human list with no calibration.
+
 ### 2026-12-21
 - **Unit tests in the install gate** (⑦): the install / handover script runs the tests of every changed module that has them and refuses to build or install when they fail. First applied in the iOS example project (trunk is svn, so it has no CI merge gate; this is its local equivalent).
 - Backlog reordered after a first-principles review: unit tests' first real use → executable checks as the main gate → split by "prototype or not" → CI merge gate for git projects.
@@ -106,6 +111,11 @@
 ---
 
 ## 中文
+
+### 2026-12-21 (2)
+- **交付时出自测清单**（⑧，`templates/self-test.md`）：主控把每条检查标成「AI 已验」（附证据，用了假返回的单独标）或「要人看」（写原因）。用户只看第二类，外加随机抽 1–2 条已验的做校准。期望值来自 AI 没写过的来源（需求包、用户裁定、接口文档）才算「AI 已验」。
+- **测试一步步从用户转给 AI**（用户 12-21 定的目标）。用户的角色变成三件：定什么是对的、看 AI 测不了或不该测的（按成本和风险定，不只看能力）、抽查。棘轮：用户发现的问题里 AI 本可测的，在修复轮补上测试。复查时衡量：用户发现的 AI 本可测问题数、每次交付「要人看」条数、抽查漏检率。抽查不降到零。
+- 原因：用第一性原理审这个目标，发现「AI 测、剩下给用户」有三个风险：没有独立标准答案时 AI 自己给自己打分；按能力分工而不是按成本和风险；人测清单变短却没有校准。
 
 ### 2026-12-21
 - **单测进装包关卡**（⑦）：装包 / 交付脚本对每个有测试的改动模块自动跑单测，不过就不编译、不装包。先在 iOS 示例项目上用（trunk 是 svn，没有 CI 合并门，这就是它的本地替代）。
