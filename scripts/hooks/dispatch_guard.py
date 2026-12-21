@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """
-派编码前的硬拦截（Claude Code PreToolUse hook，只看 Bash 命令，不调大模型）。
+派编码前的硬拦截（Claude Code PreToolUse hook，看 Bash 命令和 Agent / Task 子代理派发，不调大模型）。
 
 两条规则，都来自 SKILL.md，以前只能靠主控自觉、事后用 gate_report.py 查：
-  1. 派编码前必须 scope start：上次派编码之后没有新的 scope 快照 → 拒绝（deny），
+  1. 派编码前必须 scope start（只在 svn 工作副本里查）：上次派编码之后没有新的 scope 快照 → 拒绝（deny），
      让主控先跑 scope start。同一条命令里先 scope start 再派发也算。
+     git 项目靠分支 / PR 隔离，不查 scope（--scope on 可强制打开）。
   2. 熔断：同一会话里同一份任务书第 3 次派发 → 停下问用户（ask），用户点同意才放行。
      先按 SKILL.md「熔断止损」攻击前提，再换任务书或请用户拍板。
 
 只认「在命令位置调用」的派发脚本（行首或 ; && || | ( 之后），grep / sed / cat 脚本文件不算。
 默认认 `run_role.sh coder`；项目自己的派发脚本用 --coder-re 补上脚本名正则。
 任务书路径取派发命令里的 `-f <路径>`；路径里有 $变量 时没法确定是哪份，不计入熔断。
+子代理派发（Agent / Task）：角色和任务书按 scripts/dispatch_roles.py 认（prompt 里的 tasks/code-*.md，
+或 description 里的 coder / 编码）；只管编码角色，设计和只读子代理放行。
 hook 自己出错一律放行（exit 0），不因为 hook 坏了卡住工作。
 
 在项目的 .claude/settings.json 里注册（路径换成本 skill 的实际位置）：
-  {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command",
+  {"hooks": {"PreToolUse": [{"matcher": "Bash|Agent|Task", "hooks": [{"type": "command",
      "command": "python3 -I /path/to/lead-coder-designer/scripts/hooks/dispatch_guard.py"}]}]}}
 
 参数：
@@ -23,7 +26,8 @@ hook 自己出错一律放行（exit 0），不因为 hook 坏了卡住工作。
   --scope-re 正则     认作 scope start 的命令（默认 scope.py / *task_scope* 后跟 start）
   --max-dispatch N    同一任务书在一个会话里最多直接派几次（默认 2，第 N+1 次问用户）
   --fresh-min N       快照要在最近 N 分钟内（默认 120），且晚于本会话上一次派编码
-  --no-scope / --no-breaker   只开其中一条
+  --scope auto|on|off  scope 规则：auto（默认）= 只在 svn 工作副本里查；on = 总是查；off = 不查
+  --no-scope / --no-breaker   只开其中一条（--no-scope 等于 --scope off）
 环境变量 SOP_HOOKS_OFF=1 时整体不生效。
 状态文件：$SOP_HOME/hooks/<会话ID>.json（每次派发的时间和任务书）。
 """
@@ -34,6 +38,9 @@ import os
 import re
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dispatch_roles import agent_role, vcs_of  # noqa: E402
 
 SOP_HOME = os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/lead-coder-designer"))
 CMD_POS = r"(?:^|[;&|(\n])\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:(?:bash|sh|zsh|env|exec|nohup|time)\s+)*"
@@ -48,6 +55,7 @@ def args_parse(argv):
     ap.add_argument("--scope-re", default=DEFAULT_SCOPE)
     ap.add_argument("--max-dispatch", type=int, default=2)
     ap.add_argument("--fresh-min", type=int, default=120)
+    ap.add_argument("--scope", choices=("auto", "on", "off"), default="auto")
     ap.add_argument("--no-scope", action="store_true")
     ap.add_argument("--no-breaker", action="store_true")
     return ap.parse_args(argv)
@@ -138,21 +146,33 @@ def main():
         return
     opt = args_parse(sys.argv[1:])
     data = json.load(sys.stdin)
-    if data.get("tool_name") != "Bash":
-        return
-    cmd = (data.get("tool_input") or {}).get("command") or ""
-    hit = find_dispatch(cmd, opt.coder_re)
-    if not hit:
-        return
-    start, _end, who = hit
+    tool = data.get("tool_name")
+    ti = data.get("tool_input") or {}
     cwd = data.get("cwd") or os.getcwd()
+    if tool == "Bash":
+        cmd = ti.get("command") or ""
+        hit = find_dispatch(cmd, opt.coder_re)
+        if not hit:
+            return
+        start, _end, who = hit
+        brief = brief_of(cmd, start, cwd)
+    elif tool in ("Agent", "Task"):
+        role, brief = agent_role(ti, cwd)
+        if role != "coder":
+            return
+        cmd, start = "", 0
+        who = "子代理「%s」" % (ti.get("description") or "?")
+        brief = brief or None
+    else:
+        return
+    scope_on = not opt.no_scope and (opt.scope == "on" or (opt.scope == "auto" and vcs_of(cwd) == "svn"))
     path, state = load_state(data.get("session_id"))
     last = max((d["t"] for d in state["dispatches"]), default=0)
     now = time.time()
 
     scoped_inline = re.search(opt.scope_re, cmd[:start])
     consumed = state.setdefault("consumed", {})
-    if not opt.no_scope:
+    if scope_on:
         if not scoped_inline and not newest_snapshot(os.path.expanduser(opt.scope_dir), max(last, now - opt.fresh_min * 60), consumed):
             save_state(path, state)
             decide("deny", (
@@ -160,7 +180,6 @@ def main():
                 f"先跑 scope start <任务>（快照目录 {opt.scope_dir}），再派发；结束后 scope end <任务>。"
                 "每次派编码都要新拍一次快照。"))
 
-    brief = brief_of(cmd, start, cwd)
     entry = {"t": now, "brief": brief}
     if scoped_inline:
         # An inline `scope start` writes its snapshot after this hook runs; mark that task's
