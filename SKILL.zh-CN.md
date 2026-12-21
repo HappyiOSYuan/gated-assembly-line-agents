@@ -26,6 +26,8 @@ description: 一个主控代理带两个执行代理（编码、设计）协作�
 3. 在项目根建 `AGENTS.md`（所有代理都会读）：分工表 + 项目规则索引 + 每个任务的收尾清单。模板见 `examples/ios-uikit-swiftui/AGENTS.excerpt.md`。项目规则只在一处写正文，AGENTS.md 只做索引。
 4. 选定任务隔离方式：git 用分支/worktree，svn 用 changelist，`scripts/scope.py` 两种都支持。
 
+5. 可选，仅限主控是 Claude Code：在项目 `.claude/settings.json` 里打开派发 hook `scripts/hooks/dispatch_guard.py`（注册写法见脚本开头）。派编码前没有新的 `scope start` 就拒绝；同一会话里同一份任务书第 3 次派发先问用户，熔断不再靠主控记得。项目有自己的派发脚本就加 `--coder-re`，快照目录不同就加 `--scope-dir`。
+
 ## 3. 主流程
 
 ### 先分流：按风险选快 / 中 / 重三条车道
@@ -154,6 +156,7 @@ description: 一个主控代理带两个执行代理（编码、设计）协作�
 | `scripts/design_lint.py` | 设计稿自检：反模板装饰、外链资源、暗色、ease-in、文案对齐 |
 | `scripts/memory_check.py` | 检查 `.agents/MEMORY.md`（行数、标签、近重复、失效路径），支持 `--match` 为任务书摘抄相关记忆 |
 | `scripts/session_search.py` | 无 LLM 检索本地历史会话原话，核对过往用户拍板口径 |
+| `scripts/hooks/dispatch_guard.py` | Claude Code PreToolUse hook：派编码前没有新的 `scope start` 就拒绝；同一会话同一任务书第 3 次派发先问用户 |
 | `scripts/takeover_lead.sh` | 主控额度不足时启动备选主控并接入共用交接文件 `leader-handoff.md` |
 | `scripts/gate_report.py` | 无 LLM 关卡诊断：`stats` 汇总交接文件里的记录（旧验收行、受阻 / 超时），`runs` 跨会话统计每个检查脚本的运行 / 报出次数，`rounds` 从日志数轮次和打回，`session` 列出一次主控会话里跳过的关卡 / 漏网问题 / 熔断失效 |
 | `scripts/handoff_rotate.py` | 交接文件只留最近 N 天（默认 7），旧记录归档；接手主控前跑一次 |

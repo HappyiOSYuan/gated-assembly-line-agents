@@ -26,6 +26,8 @@ Principle: **the user decides, the lead gatekeeps, executors execute.** The lead
 3. Create `AGENTS.md` at the project root (every agent reads it): role table + project rule index + per-task wrap-up checklist. Template: `examples/ios-uikit-swiftui/AGENTS.excerpt.md`. Project rules are written in one place only; AGENTS.md only indexes them.
 4. Pick a task-isolation method: git branch/worktree or svn changelist. `scripts/scope.py` supports both.
 
+5. Optional, Claude Code lead only: turn on the dispatch hook `scripts/hooks/dispatch_guard.py` in the project's `.claude/settings.json` (registration in the script header). It denies a coder dispatch that has no fresh `scope start` and asks the user before the 3rd dispatch of the same brief in one session, so the circuit breaker no longer depends on the lead remembering it. Projects with their own dispatch script add `--coder-re`; a different snapshot folder goes in `--scope-dir`.
+
 ## 3. Main flow
 
 ### Pick the lane first (match process weight to risk)
@@ -155,6 +157,7 @@ Cost: in mode B the reviewer is the author and is likely to miss its own mistake
 | `scripts/memory_check.py` | Check `.agents/MEMORY.md` (line cap, `[tag]`, near-duplicates, dead paths) and `--match` relevant entries for briefs |
 | `scripts/session_search.py` | Search past local session transcripts without an LLM to verify previous user rulings |
 | `scripts/gate_report.py` | Gate diagnosis without an LLM: `stats` over handoff records (old acceptance lines, blocked / timeout), `runs` counts runs vs flags per check script across sessions, `rounds` counts rounds and rejections from transcripts, `session` lists skipped gates / leaks / breaker violations in a lead transcript |
+| `scripts/hooks/dispatch_guard.py` | Claude Code PreToolUse hook: denies a coder dispatch without a fresh `scope start`; asks the user before the 3rd dispatch of the same brief in a session |
 | `scripts/takeover_lead.sh` | Launch a backup lead CLI with `leader-handoff.md` when the primary lead runs out of quota |
 | `scripts/handoff_rotate.py` | Keep only the last N days (default 7) in the handoff file and archive the rest; run before taking over as lead |
 | `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, module doc, rule ↔ enforcer table |
