@@ -8,6 +8,7 @@
 - **Dispatch hook (`scripts/hooks/dispatch_guard.py`)**, the first gate the harness enforces instead of the lead: a Claude Code PreToolUse hook on Bash. A coder dispatch with no fresh `scope start` since the previous dispatch is denied (a `start` in the same command counts; a snapshot rewritten by `scope.py end` does not); the 3rd dispatch of the same brief in one session asks the user (the circuit breaker). Only calls in command position count, so `grep` / `sed` on the script do not. `--coder-re` for project dispatch scripts, `--scope-dir` for another snapshot folder, `SOP_HOOKS_OFF=1` turns it off, and any hook error lets the command through.
 - Why these two: `gate_report.py` over 51 lead sessions since 11-20 found ~14 dispatches with no `scope start` and 3 breaker failures (one brief sent 5 times). `review_diff` was skipped only twice, so it gets no hook for now.
 - Workflow charts redrawn: the brief → coder arrow (step 4) carries the hook label in `workflow*.html/.png` and the poster SVGs; the poster's step guide lists the hook under step 4. The README GIF is a high-level overview and stays as is.
+- Shared layer (chart page 2, wrap-up + memory card): the breaker line now says the hook asks before the 3rd send of a brief, plus a line for the hook denying a coder dispatch without `scope start`.
 
 ### 2026-12-18 (2)
 - Unit tests without a test target: pure logic files + tests compiled and run on the command line against the spec's case ids (exit 0 pass / 1 fail / 3 missing tests). UI tests in a standalone project that drives the installed app by bundle id, with stubs injected at launch; login is the user's, once, on a dedicated simulator.
@@ -102,6 +103,7 @@
 - **派发 hook（`scripts/hooks/dispatch_guard.py`）**：第一道由工具强制、不靠主控自觉的关卡，是 Claude Code 的 Bash PreToolUse hook。上次派编码之后没有新的 `scope start` 就拒绝派发（同一条命令里先 `start` 也算；`scope.py end` 重写过的快照不算）；同一会话里同一份任务书第 3 次派发先问用户（熔断）。只认在命令位置调用的派发脚本，`grep` / `sed` 脚本文件不算。项目派发脚本用 `--coder-re`，快照目录不同用 `--scope-dir`，`SOP_HOOKS_OFF=1` 关掉，hook 自己出错一律放行。
 - 为什么是这两条：`gate_report.py` 统计 11-20 以来 51 个主控会话，派编码前没 `scope start` 约 14 次，熔断失效 3 次（一份任务书派了 5 次）。`review_diff` 只漏跑 2 次，暂不加 hook。
 - 流程图已重画：第 4 步「写任务书 → 改代码」箭头加 hook 标签（`workflow*.html/.png` 和海报 SVG），海报每步说明里第 4 步补上 hook。README 的 GIF 是高层概览，不改。
+- 共享层（流程图第 2 页「收尾清单 + 记忆与省 token」卡片）：熔断那行改为写明第 3 次派同一任务书 hook 先问用户，并加一行「派编码前没 scope start，hook 直接拒派」。
 
 ### 2026-12-18（2）
 - 单元测试不建测试 target：纯逻辑文件和测试用命令行编译直接跑，按需求包的用例 id 对照（退出码 0 全过 / 1 有失败 / 3 缺测试）。UI 测试放独立工程，用 bundle id 驱动已装好的 App，启动时注入假返回；登录由用户在专用模拟器上手动做一次。
