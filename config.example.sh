@@ -1,4 +1,4 @@
-# lead-coder-designer 配置。复制到 <项目根>/.sop/config.sh 后修改。
+# gated-assembly-line-agents 配置。复制到 <项目根>/.sop/config.sh 后修改。
 # run_role.sh 查找顺序：$SOP_CONFIG → <项目根>/.sop/config.sh → 本 skill 目录下的 config.sh
 # 项目根 = 执行命令时所在 git/svn 工作区的根（找不到就用当前目录）。
 
@@ -22,7 +22,7 @@ LEAD_BACKUP_CLI="agy"               # 可选：agy | claude
 LEAD_BACKUP_MODEL=""                # 如 "gemini-4-neon-high"
 
 # ---- 运行目录 ----
-SOP_HOME="${SOP_HOME:-${HOME}/.cache/lead-coder-designer}"   # 任务书、日志、快照、leader-handoff.md 放这里，不进工程目录
+SOP_HOME="${SOP_HOME:-${HOME}/.cache/gated-assembly-line-agents}"   # 任务书、日志、快照、leader-handoff.md 放这里，不进工程目录
 
 # ---- 交给设计角色的固定前言（每次自动加在任务书前面）----
 DESIGNER_PREAMBLE="重要：只用读文件 / 写文件 / 列目录工具，绝对不要调用任何 shell 命令（包括 ls、cat、find、grep），否则会被拒绝导致任务失败。你是 AGENTS.md 里的设计角色：只做设计。只读写当前目录（及附加目录）里的文件；不改工程代码。"

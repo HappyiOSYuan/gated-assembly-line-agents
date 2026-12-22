@@ -11,7 +11,7 @@
   python3 -I scope.py end <任务>       # 编码角色结束后
   python3 -I scope.py show <任务>      # 再看一次清单
 
-快照：$SOP_HOME/scope/<任务>.json（默认 ~/.cache/lead-coder-designer）
+快照：$SOP_HOME/scope/<任务>.json（默认 ~/.cache/gated-assembly-line-agents）
 判定为本任务改动：开始时没有、结束时有；或两次都有但内容 sha1 变了；或状态列变了。
 开始前就脏、内容没变的文件视为别的会话的改动，不碰。
 """
@@ -68,7 +68,7 @@ def sha(path):
 
 
 def snap_file(task):
-    base = os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/lead-coder-designer"))
+    base = os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/gated-assembly-line-agents"))
     d = os.path.join(base, "scope")
     os.makedirs(d, exist_ok=True)
     return os.path.join(d, task + ".json")
