@@ -407,7 +407,7 @@ body { background: #EEF1F1; }
       </g>
     </g>
     <path class="flow-code" d="M700 990 H1138"/>
-    <g transform="translate(749 979)"><rect class="edge-label-bg" width="340" height="22" rx="11"/><text class="edge-label" x="11" y="15">hook：没 scope start 就拒派 · 同一任务书第 3 次先问用户</text></g>
+    <g transform="translate(749 979)"><rect class="edge-label-bg" width="340" height="22" rx="11"/><text class="edge-label" x="11" y="15">hook：svn 没 scope start 拒派 · 同任务书第 3 次先问</text></g>
     <g class="who-coder" transform="translate(1138 910)">
       <rect class="node-code" width="310" height="168" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">4</text>
@@ -431,7 +431,7 @@ body { background: #EEF1F1; }
       <text class="node-title" x="44" y="26">收范围，审 diff</text>
       <text class="node-body mono" x="18" y="50">scope.py end &lt;任务&gt;</text>
       <text class="node-body" x="18" y="70">review_diff.py 只看标出的行</text>
-      <text class="node-body" x="18" y="88">跑单测；改写模块比对旧版</text>
+      <text class="node-body" x="18" y="88">跑单测、比旧版；新模块加需求审查</text>
       <g class="tool-annotation" transform="translate(16 98)">
         <g><rect class="mini-tool-chip" width="95" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">review_diff.py</text></g>
         <g transform="translate(101 0)"><rect class="mini-tool-chip" width="116" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">gf_rewrite_compare</text></g>
@@ -455,7 +455,7 @@ body { background: #EEF1F1; }
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">告诉用户打开哪个页面</text>
       <text class="node-body" x="18" y="50">警告清零、UI 测试过了再装</text>
-      <text class="node-body" x="18" y="66">主控开模拟器，install --no-build</text>
+      <text class="node-body" x="18" y="66">主控装好并打开，交自测清单</text>
     </g>
     <path class="flow-code" d="M430 1418 H324"/>
     <g class="who-user" transform="translate(48 1384)">
@@ -579,7 +579,7 @@ body { background: #EEF1F1; }
       <g transform="translate(70 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">memory_check.py</text><text class="tool-chip-note" x="26" y="36">体检 MEMORY.md（≤150行）+ --audit-rules 清理过时规则</text></g>
       <g transform="translate(413 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">session_search.py</text><text class="tool-chip-note" x="26" y="36">无 LLM 检索历史会话原话，核对过往口径</text></g>
       <g transform="translate(756 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">takeover_lead.sh</text><text class="tool-chip-note" x="26" y="36">主控额度耗尽热接管，共用 leader-handoff.md</text></g>
-      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">关卡统计：发现者、脚本运行、日志轮次</text></g>
+      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">关卡统计：脚本运行、轮次、用户原话</text></g>
     </g>
 
     <!-- Shared layer -->
@@ -644,8 +644,9 @@ body { background: #EEF1F1; }
       <text class="shared-copy" x="1022" y="2908">设计和 UI 每次只看一张截图</text>
       <text class="shared-copy" x="1022" y="2928">一个需求一个会话，历史口径用 session_search</text>
       <text class="shared-copy" x="1022" y="2948">熔断：连续 2 轮打回先验证前提；第 3 次派同一任务书 hook 先问用户</text>
-      <text class="shared-copy" x="1022" y="2968">派发 hook：派编码前没 scope start 直接拒派</text>
-      <text class="shared-copy" x="1022" y="3002">.agents/MEMORY.md 唯一记忆 · leader-handoff.md 主控交接</text>
+      <text class="shared-copy" x="1022" y="2968">派发 hook：svn 项目派编码前没 scope start 直接拒派</text>
+      <text class="shared-copy" x="1022" y="2988">需求审查只用于新模块和接口文档换版，每次约 20 万 token</text>
+      <text class="shared-copy" x="1022" y="3014">.agents/MEMORY.md 唯一记忆 · leader-handoff.md 主控交接</text>
     </g>
 
     <!-- Limits & costs -->
@@ -666,14 +667,15 @@ body { background: #EEF1F1; }
       <text class="shared-copy" x="538" y="3192">慢：重装道要停下等用户两次（方向门、验收）</text>
       <text class="shared-copy" x="538" y="3214">费 token：每次调起角色都是新会话，重读任务书和代码</text>
       <text class="shared-copy" x="538" y="3236">接入：装 CLI、登录、探活，维护 config.sh 和适配器</text>
-      <text class="shared-copy" x="538" y="3258">用户全程参与：选方向、编译、验收、提交</text>
+      <text class="shared-copy" x="538" y="3258">用户全程参与：选方向、验收、提交</text>
       <text class="shared-copy" x="538" y="3280">规则越积越多：靠行数上限 + --audit-rules 控制</text>
       <rect class="limits-card" x="1000" y="3134" width="452" height="232" rx="12"/>
       <text class="shared-label" x="1022" y="3163">局限（流程管不到的）</text>
-      <text class="shared-copy" x="1022" y="3192">脚本只做静态检查，看不出业务逻辑写错</text>
+      <text class="shared-copy" x="1022" y="3192">静态脚本看不出业务逻辑错，靠单测和需求审查补</text>
       <text class="shared-copy" x="1022" y="3214">截图只覆盖看到的屏和数据，压测补不全</text>
       <text class="shared-copy" x="1022" y="3236">结果上限 = 任务书质量 + 主控审得严不严</text>
       <text class="shared-copy" x="1022" y="3258">单会话模式 B 自己审自己，独立性最弱</text>
+      <text class="shared-copy" x="1022" y="3280">文档没写、用户也没说过的规则，审查抓不到</text>
       <text class="shared-copy" x="48" y="3388">详见 SKILL.zh-CN.md §9 适用边界与代价</text>
     </g>
   </svg>
