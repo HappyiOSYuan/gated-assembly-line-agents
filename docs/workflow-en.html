@@ -408,7 +408,7 @@ body { background: #EEF1F1; }
       </g>
     </g>
     <path class="flow-code" d="M700 990 H1138"/>
-    <g transform="translate(739 979)"><rect class="edge-label-bg" width="360" height="22" rx="11"/><text class="edge-label" x="11" y="15">hook: no scope start → denied · 3rd send of a brief asks you</text></g>
+    <g transform="translate(739 979)"><rect class="edge-label-bg" width="360" height="22" rx="11"/><text class="edge-label" x="11" y="15">svn hook: no scope start → denied · 3rd send asks you</text></g>
     <g class="who-coder" transform="translate(1138 910)">
       <rect class="node-code" width="310" height="168" rx="12"/>
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">4</text>
@@ -432,7 +432,7 @@ body { background: #EEF1F1; }
       <text class="node-title" x="44" y="26">Close scope, review diff</text>
       <text class="node-body mono" x="18" y="50">scope.py end &lt;task&gt;</text>
       <text class="node-body" x="18" y="70">review_diff.py: read flagged lines only</text>
-      <text class="node-body" x="18" y="88">Unit tests; rewrites vs old</text>
+      <text class="node-body" x="18" y="88">Unit tests; new module: spec review</text>
       <g class="tool-annotation" transform="translate(16 98)">
         <g><rect class="mini-tool-chip" width="95" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">review_diff.py</text></g>
         <g transform="translate(101 0)"><rect class="mini-tool-chip" width="116" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">gf_rewrite_compare</text></g>
@@ -456,7 +456,7 @@ body { background: #EEF1F1; }
       <circle class="badge-code" cx="22" cy="22" r="13"/><text class="badge-text" x="22" y="22">6</text>
       <text class="node-title" x="44" y="26">Tell user which page to open</text>
       <text class="node-body" x="18" y="50">After 0 warnings + UI tests pass</text>
-      <text class="node-body" x="18" y="66">Lead boots sim, install --no-build</text>
+      <text class="node-body" x="18" y="66">Lead installs, hands self-test list</text>
     </g>
     <path class="flow-code" d="M430 1418 H324"/>
     <g class="who-user" transform="translate(48 1384)">
@@ -580,7 +580,7 @@ body { background: #EEF1F1; }
       <g transform="translate(70 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">memory_check.py</text><text class="tool-chip-note" x="26" y="36">Lint MEMORY.md (≤150 lines) + --audit-rules GC</text></g>
       <g transform="translate(413 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">session_search.py</text><text class="tool-chip-note" x="26" y="36">No-LLM transcript search for past user rulings</text></g>
       <g transform="translate(756 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">takeover_lead.sh</text><text class="tool-chip-note" x="26" y="36">Backup lead handover via leader-handoff.md</text></g>
-      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">Gate stats: finders, script runs, rounds from logs</text></g>
+      <g transform="translate(1099 2468)"><rect class="tool-chip" width="327" height="48" rx="9"/><circle class="owner-dot-claude" cx="14" cy="18" r="3"/><text class="tool-chip-text mono" x="26" y="20">gate_report.py</text><text class="tool-chip-note" x="26" y="36">Gate stats: script runs, rounds, user words</text></g>
     </g>
 
     <!-- Shared layer -->
@@ -645,8 +645,9 @@ body { background: #EEF1F1; }
       <text class="shared-copy" x="1022" y="2908">One screenshot per design/UI check</text>
       <text class="shared-copy" x="1022" y="2928">One session per request; lookup via session_search</text>
       <text class="shared-copy" x="1022" y="2948">Breaker: 2 fails → test premise; hook asks before 3rd send</text>
-      <text class="shared-copy" x="1022" y="2968">Dispatch hook: no scope start → coder dispatch denied</text>
-      <text class="shared-copy" x="1022" y="3002">.agents/MEMORY.md single source · leader-handoff.md handover</text>
+      <text class="shared-copy" x="1022" y="2968">Dispatch hook (svn): no scope start → dispatch denied</text>
+      <text class="shared-copy" x="1022" y="2988">Spec review: new modules / new API doc only, ~200k tokens</text>
+      <text class="shared-copy" x="1022" y="3014">.agents/MEMORY.md single source · leader-handoff.md handover</text>
     </g>
 
     <!-- Limits & costs -->
@@ -667,14 +668,15 @@ body { background: #EEF1F1; }
       <text class="shared-copy" x="538" y="3192">Slower: full lane waits on the user twice (gate, acceptance)</text>
       <text class="shared-copy" x="538" y="3214">More tokens: each role call is a fresh session re-reading code</text>
       <text class="shared-copy" x="538" y="3236">Setup: install, log in, probe CLIs; maintain config.sh, adapters</text>
-      <text class="shared-copy" x="538" y="3258">User in the loop: directions, builds, acceptance, commits</text>
+      <text class="shared-copy" x="538" y="3258">User in the loop: directions, acceptance, commits</text>
       <text class="shared-copy" x="538" y="3280">Rules pile up: keep in check with line caps + --audit-rules</text>
       <rect class="limits-card" x="1000" y="3134" width="452" height="232" rx="12"/>
       <text class="shared-label" x="1022" y="3163">Limits (what the process can't catch)</text>
-      <text class="shared-copy" x="1022" y="3192">Scripts are static checks; wrong business logic slips by</text>
+      <text class="shared-copy" x="1022" y="3192">Static scripts miss logic bugs; tests + spec review help</text>
       <text class="shared-copy" x="1022" y="3214">Screenshots cover only what you looked at</text>
       <text class="shared-copy" x="1022" y="3236">Output is capped by the brief and the strictness of review</text>
       <text class="shared-copy" x="1022" y="3258">Single-session mode B reviews its own work</text>
+      <text class="shared-copy" x="1022" y="3280">Rules neither documented nor stated can't be caught</text>
       <text class="shared-copy" x="48" y="3388">Details: SKILL.md §9 Where it fits, and what it costs</text>
     </g>
   </svg>

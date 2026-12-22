@@ -12,7 +12,7 @@ diff 预审（只读，git / svn 通用）：先看这张汇总，再只读被�
   --limit N     每节最多显示 N 行（默认 30）
 
 输出：
-  - 改动文件和 +/- 行数
+  - 改动文件和 +/- 行数（删除的文件标「已删除」）
   - 未入库的新文件（svn ? / git ??）
   - 越界文件（给了 --scope 时）
   - 内置检查（新增行）：调试输出残留、冲突标记、TODO/FIXME、超长行
@@ -53,21 +53,32 @@ def detect(cwd="."):
     sys.exit("当前目录不在 git 或 svn 工作区里")
 
 def parse_diff(text, vcs):
-    files, cur, ln = {}, None, 0
+    files, cur, ln, header, old_path = {}, None, 0, True, None
+
+    def start(path, deleted=False):
+        files[path] = {"added": [], "plus": 0, "minus": 0, "deleted": deleted}
+        return path
+
     for line in text.splitlines():
         if vcs == "svn" and line.startswith("Index: "):
-            cur = line[7:].strip()
-            files[cur] = {"added": [], "plus": 0, "minus": 0}
+            cur, header = start(line[7:].strip()), True
             continue
-        if vcs == "git" and line.startswith("+++ b/"):
-            cur = line[6:].strip()
-            files[cur] = {"added": [], "plus": 0, "minus": 0}
-            continue
-        if cur is None or line.startswith(("===", "--- ", "+++ ", "diff --git", "index ")):
+        if vcs == "git" and line.startswith("diff --git "):
+            cur, header, old_path = None, True, None
             continue
         m = HUNK_RE.match(line)
         if m:
-            ln = int(m.group(1))
+            ln, header = int(m.group(1)), False
+            continue
+        if header:  # `---` / `+++` are file headers only before the first hunk
+            if vcs == "git" and line.startswith("--- a/"):
+                old_path = line[6:].rstrip("\t")
+            elif vcs == "git" and line.startswith("+++ b/"):
+                cur = start(line[6:].rstrip("\t"))
+            elif vcs == "git" and line.startswith("+++ /dev/null") and old_path:
+                cur = start(old_path, deleted=True)
+            continue
+        if cur is None:
             continue
         if line.startswith("+"):
             files[cur]["added"].append((ln, line[1:]))
@@ -78,6 +89,14 @@ def parse_diff(text, vcs):
         elif not line.startswith("\\"):
             ln += 1
     return files
+
+
+def deleted_files(vcs, root, paths):
+    """Deleted files from VCS status: also catches empty / binary files that have no hunks."""
+    if vcs == "git":
+        out = sh(["git", "-c", "core.quotePath=false", "diff", "HEAD", "--name-only", "--no-renames", "--diff-filter=D", "--"] + paths, root)
+        return [l for l in out.splitlines() if l]
+    return [l[8:].strip() for l in sh(["svn", "status"] + paths, root).splitlines() if l[:1] in ("D", "!")]
 
 
 def untracked(vcs, root, paths):
@@ -116,11 +135,13 @@ def main():
                 lines = open(full, encoding="utf-8", errors="replace").read().splitlines()
             except OSError:
                 continue
-            files[p] = {"added": list(enumerate(lines, 1)), "plus": len(lines), "minus": 0}
+            files[p] = {"added": list(enumerate(lines, 1)), "plus": len(lines), "minus": 0, "deleted": False}
+    for p in deleted_files(vcs, root, paths):
+        files.setdefault(p, {"added": [], "plus": 0, "minus": 0})["deleted"] = True
 
     print(f"== 改动文件 {len(files)} 个（{vcs}）")
     for p, f in sorted(files.items())[: a.limit]:
-        print(f"  {p}  +{f['plus']} -{f['minus']}")
+        print(f"  {p}  +{f['plus']} -{f['minus']}{'  （已删除）' if f.get('deleted') else ''}")
     if len(files) > a.limit:
         print(f"  …还有 {len(files) - a.limit} 个")
 

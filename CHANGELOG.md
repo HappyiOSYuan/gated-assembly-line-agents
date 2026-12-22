@@ -4,6 +4,12 @@
 
 ## English
 
+### 2026-12-22
+- **Spec review** (⑦, `templates/spec-review.md`): for a new module without a spec bundle, or a change driven by a new API doc version, a fresh read-only session checks the code against the original doc plus the user's rulings, and never sees the brief. Idea from the two-axis review in mattpocock/skills.
+- Why: back-tested on the picking module as of 12-14 (Sonnet, read-only). Of 7 known gaps that the doc of that day already covered, two doc-based runs each reported 6 and raised the 7th as a question; one brief-based run reported 1. Extra findings included a wrong-date bug nobody had noticed. 2 of 12 findings per run contradicted the doc but followed a user ruling, so rulings are now part of the input. Limits: one module, three runs, scored by the lead; rules the doc never stated cannot be caught this way.
+- Fix: `review_diff.py` did not list deleted files in git projects and added their line counts to the previous file; svn did not mark them. Deleted files are now marked in both. Changed lines starting with `-- ` or `++ ` are no longer skipped.
+- Charts (text only, no new steps): spec review and the self-test list are mentioned on their cards, the dispatch hook is marked svn-only, `gate_report.py`'s note matches what it does now, and the cost and limits panels are updated (the user no longer builds; rules nobody wrote down can't be caught).
+
 ### 2026-12-21 (2)
 - **Self-test checklist at handover** (⑧, `templates/self-test.md`): the lead marks every check as "verified by AI" (with evidence; stub-based rows flagged) or "needs a human" (with the reason). The user looks only at the second group plus 1–2 random verified rows as a calibration sample. A row is verified only when its expected result comes from a source the AI did not write (spec bundle, the user's rulings, the API doc).
 - **Testing moves from the user to the AI, step by step** (user goal, 12-21). The user's role shifts to defining what is correct, checking what the AI cannot or should not check (decided by cost and stakes, not only capability), and sampling. Ratchet: every user-found problem the AI could have tested gets a test in the fix round. Measured at review time: AI-testable problems the user found, "needs a human" rows per handover, and the miss rate in the sample. The sample never drops to zero.
@@ -111,6 +117,12 @@
 ---
 
 ## 中文
+
+### 2026-12-22
+- **需求审查**（⑦，`templates/spec-review.md`）：没有需求包的新模块，或接口文档换版带来的改动，派一个新的只读会话，拿原始文档 + 用户裁定逐条对代码，不给它任务书。思路来自 mattpocock/skills 的两轴审查。
+- 原因：用领料模块 12-14 的代码回测（Sonnet，只读）。当时文档已写明、代码没做到的 7 条里，两次看文档的审查各报出 6 条，第 7 条列为要问人；一次只看任务书的只报出 1 条。多报的条目里有一个之前没人发现的日期拼错 bug。每次 12 条里有 2 条和文档不符、但符合用户裁定，所以把裁定也列为输入。局限：只有一个模块、三次运行、主控自己判分；文档没写的规则，这个办法抓不到。
+- 修复：`review_diff.py` 在 git 项目里不列被删的文件，还把它的行数算到上一个文件头上；svn 里没有标出来。现在两种都标「已删除」。以 `-- ` 或 `++ ` 开头的改动行不再漏数。
+- 流程图（只改文字，没加步骤）：对应卡片写上需求审查和自测清单；派发 hook 注明只管 svn 项目；`gate_report.py` 的说明改成现在的功能；代价和局限更新（用户不用再编译；没人写下来的规则审查抓不到）。
 
 ### 2026-12-21 (2)
 - **交付时出自测清单**（⑧，`templates/self-test.md`）：主控把每条检查标成「AI 已验」（附证据，用了假返回的单独标）或「要人看」（写原因）。用户只看第二类，外加随机抽 1–2 条已验的做校准。期望值来自 AI 没写过的来源（需求包、用户裁定、接口文档）才算「AI 已验」。
