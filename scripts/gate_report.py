@@ -74,7 +74,7 @@ RUN_EVENTS = [("受阻", re.compile(r"\[run_role\].*受阻")), ("部分完成", 
 
 
 def sop_home():
-    return os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/lead-coder-designer"))
+    return os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/gated-assembly-line-agents"))
 
 
 def cmd_stats(a):

@@ -72,7 +72,7 @@ while [ $# -gt 0 ]; do
 done
 
 load_config
-SOP_HOME="${SOP_HOME:-$HOME/.cache/lead-coder-designer}"
+SOP_HOME="${SOP_HOME:-$HOME/.cache/gated-assembly-line-agents}"
 mkdir -p "$SOP_HOME/logs"
 
 if [ "$ROLE" = coder ]; then

@@ -1,5 +1,5 @@
 ---
-name: lead-coder-designer
+name: gated-assembly-line-agents
 description: Workflow for one lead agent working with two executor agents (coder and designer) on a request. Design starts with 2–3 directions, the user picks one, then the full set is drawn; the coder works from a written brief inside an isolated scope; the lead reviews the diff and verifies with the user on a device, simulator or browser. Models and CLIs are not locked in — swap them in config.sh. Use when the user says "have the designer / coder do it", "follow the workflow", "give me directions", "dispatch a task", "acceptance check", or when the project has an AGENTS.md role table.
 ---
 
