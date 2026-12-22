@@ -1,6 +1,6 @@
 # gated-assembly-line-agents
 
-<p align="center"><img src="docs/workflow.gif" width="720" alt="Lead × Designer × Coder workflow"></p>
+<p align="center"><img src="docs/workflow.gif" width="720" alt="gated-assembly-line-agents workflow"></p>
 
 A model-agnostic workflow skill for running a **lead** agent with two executor agents — a **coder** and a **designer** — on real product work. The lead locates code, writes briefs, reviews diffs, builds, runs the tests and installs the app on the simulator / device; the coder edits code; the designer produces HTML mockups. The user approves design directions and checks the running page.
 
@@ -10,7 +10,7 @@ Which CLI and model plays each role lives in one config file, so you can swap Cu
 
 ## Workflow chart
 
-![Lead × Designer × Coder workflow](docs/sop-poster-en.svg)
+![gated-assembly-line-agents workflow](docs/sop-poster-en.svg)
 
 Page 2: special-purpose tools, shared layer, fit and limits
 
@@ -156,7 +156,7 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
 - 安装：把整个目录放到主控代理的 skills 目录（见上面的表），复制 `config.example.sh` 到项目的 `.sop/config.sh` 填好，`run_role.sh --probe` 探活，然后在项目根建 `AGENTS.md`。
 - 流程图（中文版）：
 
-  ![三 AI 协作流程](docs/sop-poster.svg)
+  ![gated-assembly-line-agents 流程图](docs/sop-poster.svg)
 
   第 2 页：专项工具 / 共享层 / 适用边界
 
