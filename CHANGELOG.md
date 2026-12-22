@@ -7,6 +7,7 @@
 ### 2026-12-22 (2)
 - **Renamed to `gated-assembly-line-agents`** (was `lead-coder-designer`): repo, skill name, default folder, docs and charts, README animation. The three roles, `run_role.sh` and the `SOP_*` variables are unchanged. Old repo links redirect; old GitHub Pages links do not.
 - If you already use it: rename the skill folder, run `git remote set-url origin https://github.com/HappyiOSYuan/gated-assembly-line-agents.git`, and if you use the default `SOP_HOME`, move `~/.cache/lead-coder-designer` to `~/.cache/gated-assembly-line-agents` (briefs, logs and handover live there).
+- Chart titles now show the project name instead of "Lead AI × Designer AI × Coder AI Workflow". The four colors stay, and the header says who each color stands for and what they do.
 
 ### 2026-12-22
 - **Spec review** (⑦, `templates/spec-review.md`): for a new module without a spec bundle, or a change driven by a new API doc version, a fresh read-only session checks the code against the original doc plus the user's rulings, and never sees the brief. Idea from the two-axis review in mattpocock/skills.
@@ -125,6 +126,7 @@
 ### 2026-12-22 (2)
 - **改名为 `gated-assembly-line-agents`**（原名 `lead-coder-designer`）：仓库、skill 名、默认目录、文档、流程图和 README 动图都改了。三个角色、`run_role.sh` 和 `SOP_*` 变量不变。旧仓库链接会自动跳转，旧的 GitHub Pages 网址不会。
 - 已经在用的：把 skill 文件夹改名，运行 `git remote set-url origin https://github.com/HappyiOSYuan/gated-assembly-line-agents.git`；用默认 `SOP_HOME` 的，把 `~/.cache/lead-coder-designer` 挪到 `~/.cache/gated-assembly-line-agents`（任务书、日志、交接都在里面）。
+- 流程图大标题从「大脑AI × 设计AI × 代码AI 协作流程」换成项目名。四种颜色保留，图头写明每种颜色是谁、负责什么。
 
 ### 2026-12-22
 - **需求审查**（⑦，`templates/spec-review.md`）：没有需求包的新模块，或接口文档换版带来的改动，派一个新的只读会话，拿原始文档 + 用户裁定逐条对代码，不给它任务书。思路来自 mattpocock/skills 的两轴审查。
