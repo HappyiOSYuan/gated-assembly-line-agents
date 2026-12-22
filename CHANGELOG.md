@@ -5,7 +5,7 @@
 ## English
 
 ### 2026-12-22 (2)
-- **Renamed to `gated-assembly-line-agents`** (was `lead-coder-designer`): repo, skill name, default folder, docs and charts. The three roles, `run_role.sh` and the `SOP_*` variables are unchanged. Old repo links redirect; old GitHub Pages links do not.
+- **Renamed to `gated-assembly-line-agents`** (was `lead-coder-designer`): repo, skill name, default folder, docs and charts, README animation. The three roles, `run_role.sh` and the `SOP_*` variables are unchanged. Old repo links redirect; old GitHub Pages links do not.
 - If you already use it: rename the skill folder, run `git remote set-url origin https://github.com/HappyiOSYuan/gated-assembly-line-agents.git`, and if you use the default `SOP_HOME`, move `~/.cache/lead-coder-designer` to `~/.cache/gated-assembly-line-agents` (briefs, logs and handover live there).
 
 ### 2026-12-22
@@ -123,7 +123,7 @@
 ## 中文
 
 ### 2026-12-22 (2)
-- **改名为 `gated-assembly-line-agents`**（原名 `lead-coder-designer`）：仓库、skill 名、默认目录、文档和流程图都改了。三个角色、`run_role.sh` 和 `SOP_*` 变量不变。旧仓库链接会自动跳转，旧的 GitHub Pages 网址不会。
+- **改名为 `gated-assembly-line-agents`**（原名 `lead-coder-designer`）：仓库、skill 名、默认目录、文档、流程图和 README 动图都改了。三个角色、`run_role.sh` 和 `SOP_*` 变量不变。旧仓库链接会自动跳转，旧的 GitHub Pages 网址不会。
 - 已经在用的：把 skill 文件夹改名，运行 `git remote set-url origin https://github.com/HappyiOSYuan/gated-assembly-line-agents.git`；用默认 `SOP_HOME` 的，把 `~/.cache/lead-coder-designer` 挪到 `~/.cache/gated-assembly-line-agents`（任务书、日志、交接都在里面）。
 
 ### 2026-12-22
