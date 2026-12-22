@@ -18,7 +18,7 @@ hook 自己出错一律放行（exit 0），不因为 hook 坏了卡住工作。
 
 在项目的 .claude/settings.json 里注册（路径换成本 skill 的实际位置）：
   {"hooks": {"PreToolUse": [{"matcher": "Bash|Agent|Task", "hooks": [{"type": "command",
-     "command": "python3 -I /path/to/lead-coder-designer/scripts/hooks/dispatch_guard.py"}]}]}}
+     "command": "python3 -I /path/to/gated-assembly-line-agents/scripts/hooks/dispatch_guard.py"}]}]}}
 
 参数：
   --coder-re 正则     项目自己的编码派发脚本名，如 'gf_cursor\\.sh'（可多次）
@@ -42,7 +42,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dispatch_roles import agent_role, vcs_of  # noqa: E402
 
-SOP_HOME = os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/lead-coder-designer"))
+SOP_HOME = os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/gated-assembly-line-agents"))
 CMD_POS = r"(?:^|[;&|(\n])\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:(?:bash|sh|zsh|env|exec|nohup|time)\s+)*"
 DEFAULT_CODER = r"\S*run_role\.sh\s+coder\b"
 DEFAULT_SCOPE = r"(?:scope\.py|task_scope\S*)\s+start\b"

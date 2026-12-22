@@ -9,7 +9,7 @@
 # 配置（在 <项目根>/.sop/config.sh 里填写）：
 #   LEAD_BACKUP_CLI="agy"                 # 可选：agy | claude | codex 等交互式 CLI
 #   LEAD_BACKUP_MODEL="gemini-4-neon-high"
-#   SOP_HOME="${HOME}/.cache/lead-coder-designer"
+#   SOP_HOME="${HOME}/.cache/gated-assembly-line-agents"
 # 交接文件：$SOP_HOME/leader-handoff.md
 
 set -uo pipefail
@@ -49,7 +49,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-SOP_HOME="${SOP_HOME:-$HOME/.cache/lead-coder-designer}"
+SOP_HOME="${SOP_HOME:-$HOME/.cache/gated-assembly-line-agents}"
 HANDOFF="$SOP_HOME/leader-handoff.md"
 mkdir -p "$SOP_HOME"
 [ -f "$HANDOFF" ] || printf '# 主控交接记录\n\n' > "$HANDOFF"

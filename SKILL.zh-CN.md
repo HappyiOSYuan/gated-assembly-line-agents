@@ -1,5 +1,5 @@
 ---
-name: lead-coder-designer
+name: gated-assembly-line-agents
 description: 一个主控代理带两个执行代理（编码、设计）协作完成需求的工作流：设计先出方向、用户拍板再出完整稿，编码按任务书在隔离范围里改，主控审 diff、在真机/模拟器/浏览器上和用户一起验收。模型和 CLI 不锁死，换人只改 config.sh。用户说「让设计/让编码去做」「按工作流走」「出方向」「派任务」「验收」，或项目里有 AGENTS.md 分工表时使用。
 ---
 

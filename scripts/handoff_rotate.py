@@ -12,7 +12,7 @@ import os
 import re
 import sys
 
-DEFAULT = os.path.join(os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/lead-coder-designer")), "leader-handoff.md")
+DEFAULT = os.path.join(os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/gated-assembly-line-agents")), "leader-handoff.md")
 ENTRY = re.compile(r"^- (\d{4}-\d{2}-\d{2})")
 GLUED = re.compile(r"(?<=\S)\s*(?=- \d{4}-\d{2}-\d{2}[ \[])")  # 两条记录粘在同一行
 

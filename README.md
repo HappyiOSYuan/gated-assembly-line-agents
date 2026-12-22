@@ -1,4 +1,4 @@
-# lead-coder-designer
+# gated-assembly-line-agents
 
 <p align="center"><img src="docs/workflow.gif" width="720" alt="Lead × Designer × Coder workflow"></p>
 
@@ -16,7 +16,7 @@ Page 2: special-purpose tools, shared layer, fit and limits
 
 ![Tools, shared layer, fit and limits](docs/sop-poster-tools-en.svg)
 
-Web page: [English](https://happyiosyuan.github.io/lead-coder-designer/sop-poster-en.html) · [中文 (with step-by-step details)](https://happyiosyuan.github.io/lead-coder-designer/sop-poster.html) · older chart with toggleable tool labels: [English](https://happyiosyuan.github.io/lead-coder-designer/workflow-en.html)
+Web page: [English](https://happyiosyuan.github.io/gated-assembly-line-agents/sop-poster-en.html) · [中文 (with step-by-step details)](https://happyiosyuan.github.io/gated-assembly-line-agents/sop-poster.html) · older chart with toggleable tool labels: [English](https://happyiosyuan.github.io/gated-assembly-line-agents/workflow-en.html)
 
 The chart is the author's real iOS setup. Labels such as `scope.py`, `review_diff.py`, `design_lint.py` and `run_role.sh` are in this repo; the remaining `gf_*` labels are that project's own helper scripts, shown as examples of what to build for your project.
 
@@ -53,17 +53,17 @@ Copy (or clone) the folder where your lead agent discovers skills:
 
 | Lead agent | Location |
 |---|---|
-| Claude Code | `~/.claude/skills/lead-coder-designer/` (all projects) or `<project>/.claude/skills/` |
-| Cursor | `<project>/.cursor/skills/lead-coder-designer/` |
-| Codex / Gemini / Antigravity | `<project>/.agents/skills/lead-coder-designer/` |
+| Claude Code | `~/.claude/skills/gated-assembly-line-agents/` (all projects) or `<project>/.claude/skills/` |
+| Cursor | `<project>/.cursor/skills/gated-assembly-line-agents/` |
+| Codex / Gemini / Antigravity | `<project>/.agents/skills/gated-assembly-line-agents/` |
 | Anything else | Point the agent at `SKILL.md` |
 
 ```bash
-git clone https://github.com/HappyiOSYuan/lead-coder-designer ~/.claude/skills/lead-coder-designer
+git clone https://github.com/HappyiOSYuan/gated-assembly-line-agents ~/.claude/skills/gated-assembly-line-agents
 cd <your project>
-mkdir -p .sop && cp ~/.claude/skills/lead-coder-designer/config.example.sh .sop/config.sh   # edit it
-~/.claude/skills/lead-coder-designer/scripts/run_role.sh --probe coder
-~/.claude/skills/lead-coder-designer/scripts/run_role.sh --probe designer
+mkdir -p .sop && cp ~/.claude/skills/gated-assembly-line-agents/config.example.sh .sop/config.sh   # edit it
+~/.claude/skills/gated-assembly-line-agents/scripts/run_role.sh --probe coder
+~/.claude/skills/gated-assembly-line-agents/scripts/run_role.sh --probe designer
 ```
 
 Then create an `AGENTS.md` at your project root (roles, rule index, per-task checklist). `examples/ios-uikit-swiftui/AGENTS.excerpt.md` is a starting point.
@@ -162,7 +162,7 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
 
   ![专项工具与适用边界](docs/sop-poster-tools.svg)
 
-  网页版（连线流动 + 每一步的详细说明）https://happyiosyuan.github.io/lead-coder-designer/sop-poster.html ；旧版可切换工具标注的图 https://happyiosyuan.github.io/lead-coder-designer/workflow.html 。图里 `gf_*` 开头的是作者 iOS 项目自己的辅助脚本，仅作示例。
+  网页版（连线流动 + 每一步的详细说明）https://happyiosyuan.github.io/gated-assembly-line-agents/sop-poster.html ；旧版可切换工具标注的图 https://happyiosyuan.github.io/gated-assembly-line-agents/workflow.html 。图里 `gf_*` 开头的是作者 iOS 项目自己的辅助脚本，仅作示例。
 - **优点**：
   - 写的和审的分开：编码角色每次是只看任务书的新会话，主控审 diff 不带编码上下文，任务书不清楚会立刻暴露；
   - 方向先由用户定：新视觉、大改版先出 2–3 个方向，用户选完才出完整稿；
