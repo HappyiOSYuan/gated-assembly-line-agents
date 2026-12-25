@@ -14,12 +14,14 @@ adapter_run() {  # <model> <workdir> <extra_dir> <prompt>
 }
 ```
 
+**续接（可选）**：想支持 `run_role.sh --resume`，适配器再做两件事：把会话 ID 写进 `$ADAPTER_SESSION_FILE`；`$ADAPTER_RESUME_ID` 非空时接着那个会话跑。不写 ID 的适配器照常能用，只是不能续接。
+
 新增一个 CLI：复制最像的一个改参数，然后 `run_role.sh --probe coder` 验证（config 里把 `CODER_ADAPTER` 改成新文件名）。
 
-| 适配器 | 实测 | 备注 |
-|---|---|---|
-| cursor-agent | 是 | 跑完还原被 `--model` 改掉的默认模型 |
-| agy | 是 | 无头不能跑命令；`--print-timeout 0` |
-| codex | 是（--probe） | 沙箱 workspace-write |
-| claude | 是（--probe） | `--permission-mode acceptEdits` |
-| aider | 否 | 按文档参数写，欢迎修正 |
+| 适配器 | 实测 | 续接 | 备注 |
+|---|---|---|---|
+| cursor-agent | 是 | 是 | 跑完还原被 `--model` 改掉的默认模型；会话 ID 不存在时不报错，会开空会话，所以 ID 只从 `.session` 文件取 |
+| agy | 是 | 是 | 无头不能跑命令；`--print-timeout 0` |
+| codex | 是（--probe） | 未做 | 沙箱 workspace-write |
+| claude | 是（--probe） | 是 | `--permission-mode acceptEdits` |
+| aider | 否 | 未做 | 按文档参数写，欢迎修正 |

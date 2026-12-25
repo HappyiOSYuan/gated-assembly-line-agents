@@ -53,6 +53,15 @@ def agent_role(tool_input, cwd=None):
     return role, brief
 
 
+def resumed_brief(log):
+    """Brief of the first round for `run_role.sh --resume <log>` (from the .session file beside the log), or ''."""
+    try:
+        with open(re.sub(r"\.log$", "", os.path.expanduser(log)) + ".session", encoding="utf-8") as f:
+            return next((l[6:].strip() for l in f if l.startswith("brief=")), "")
+    except OSError:
+        return ""
+
+
 def vcs_of(path):
     """'git' / 'svn' / None for the innermost working copy containing path."""
     p = os.path.realpath(os.path.expanduser(path or "."))

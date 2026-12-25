@@ -55,7 +55,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dispatch_roles import agent_role, vcs_of  # noqa: E402
+from dispatch_roles import agent_role, resumed_brief, vcs_of  # noqa: E402
 
 # ======================= stats =======================
 
@@ -245,6 +245,9 @@ def short_path(p):
 
 
 def brief_of(seg):
+    r = re.search(r"--resume\s+(\S+)", seg)   # 续接的返工算在最初那份任务书头上
+    if r and resumed_brief(r.group(1).strip("\"'")):
+        return resumed_brief(r.group(1).strip("\"'"))
     m = re.search(r"(?:-f|--file)\s+(\S+)", seg)
     return os.path.expanduser(m.group(1)) if m else ""
 

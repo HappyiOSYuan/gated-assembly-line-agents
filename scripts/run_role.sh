@@ -5,6 +5,7 @@
 #   run_role.sh coder    -f <任务书.md> [-m 模型]
 #   run_role.sh designer -d <设计目录> -f <任务书.md> [-m 模型] [--base <原稿目录>]
 #   run_role.sh coder    "<一句话任务>"
+#   run_role.sh coder    --resume <上次的日志.log> -f <返工说明.md>   # 小返工：接着上次的会话做（设计角色同理，-d 可省）
 #   run_role.sh --probe coder|designer        # 让角色只回复 OK，确认 CLI 和模型可用
 #
 # 行为：
@@ -17,6 +18,9 @@
 #   - 单次运行有上限：CODER_TIMEOUT_MIN / DESIGNER_TIMEOUT_MIN（分钟，0 = 不限）；超时杀掉整组进程，
 #     退出码 124，并在 $SOP_HOME/leader-handoff.md 追加「未完成 · timeout」
 #   - 报告状态：报告里的「状态：部分完成 / 受阻」自动记进 leader-handoff.md，gate_report.py stats 会统计
+#   - 续接：每次运行把会话 ID、模型、任务书记在日志旁的 .session 文件；--resume 只认这个文件，不接受手填 ID
+#     （cursor-agent 遇到不存在的 ID 不报错，会悄悄开空会话）。续接沿用上次的模型，不换备用模型；
+#     轮次仍算在最初那份任务书头上（dispatch_guard / gate_report 都读 .session）
 #   - 提交绊线：运行前后比对版本库（git HEAD / 上游分支、svnversion），执行角色提交或推送了就报警，
 #     退出码 3，并写进 leader-handoff.md
 # 启动建议：用主控代理自己的「后台任务」功能运行本脚本（终端可见、完成会通知），
@@ -52,17 +56,18 @@ load_config() {
   exit 2
 }
 
-usage() { sed -n 2,24p "$0" >&2; exit 2; }
+usage() { sed -n 2,28p "$0" >&2; exit 2; }
 
 PROBE=0
 if [ "${1:-}" = "--probe" ]; then PROBE=1; shift; fi
 ROLE="${1:-}"; shift || true
 case "$ROLE" in coder|designer) ;; *) usage ;; esac
 
-TASK="" DIR="" BASE="" MODEL_OVERRIDE=""
+TASK="" DIR="" BASE="" MODEL_OVERRIDE="" BRIEF="" RESUME=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    -f) TASK="$(cat "$2")"; shift 2 ;;
+    -f) TASK="$(cat "$2")"; BRIEF="$(cd "$(dirname "$2")" 2>/dev/null && pwd)/$(basename "$2")"; shift 2 ;;
+    --resume) RESUME="${2:?--resume 需要上次的日志路径}"; shift 2 ;;
     -d) DIR="$2"; shift 2 ;;
     -m) MODEL_OVERRIDE="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
@@ -72,6 +77,20 @@ while [ $# -gt 0 ]; do
 done
 
 load_config
+
+# 续接：从日志旁的 .session 取上次的会话
+session_get() { sed -n "s/^$1=//p" "$RESUME_FILE" | head -1; }
+ADAPTER_RESUME_ID="" TURN=1
+if [ -n "$RESUME" ]; then
+  RESUME_FILE="${RESUME%.log}.session"
+  [ -f "$RESUME_FILE" ] || { echo "不能续接：没有 ${RESUME_FILE}（那次运行没留下会话）→ 去掉 --resume，用完整任务书开新会话" >&2; exit 2; }
+  [ -z "$MODEL_OVERRIDE" ] || { echo "续接沿用上次的模型，不能同时用 -m" >&2; exit 2; }
+  [ "$(session_get role)" = "$ROLE" ] || { echo "不能续接：上次的角色是 $(session_get role)，这次是 $ROLE" >&2; exit 2; }
+  ADAPTER_RESUME_ID="$(session_get id)"
+  BRIEF="$(session_get brief)"
+  TURN=$(( $(session_get turn) + 1 ))
+  [ -n "$DIR" ] || [ "$ROLE" = coder ] || DIR="$(session_get workdir)"
+fi
 SOP_HOME="${SOP_HOME:-$HOME/.cache/gated-assembly-line-agents}"
 mkdir -p "$SOP_HOME/logs"
 
@@ -101,6 +120,11 @@ ADAPTER_FILE="$HERE/adapters/$ADAPTER.sh"
 # 适配器提供：adapter_run <model|""> <workdir> <extra_dir|""> <prompt> ；变量 ADAPTER_QUOTA_RE
 # shellcheck disable=SC1090
 . "$ADAPTER_FILE"
+if [ -n "$RESUME" ]; then
+  [ "$(session_get adapter)" = "$ADAPTER" ] || { echo "不能续接：上次用的是 $(session_get adapter)，现在配置是 $ADAPTER" >&2; exit 2; }
+  [ "$(session_get workdir)" = "$WORKDIR" ] || { echo "不能续接：上次的目录是 $(session_get workdir)，这次是 $WORKDIR" >&2; exit 2; }
+  MODEL="$(session_get model)"; FALLBACK=""
+fi
 
 if [ $PROBE -eq 1 ]; then
   TASK="只回复 OK 两个字母，不要做任何其他事。"
@@ -158,7 +182,7 @@ run_with_timeout() {  # <分钟> <日志> ；自身会话里跑 adapter_run，�
 }
 
 VCS_BEFORE="$(vcs_state)"
-if [ "${SOP_FORCE_FALLBACK:-0}" = "1" ] && [ -n "$FALLBACK" ]; then
+if [ -z "$RESUME" ] && [ "${SOP_FORCE_FALLBACK:-0}" = "1" ] && [ -n "$FALLBACK" ]; then
   CANDIDATES="$FALLBACK"
 else
   CANDIDATES="${MODEL:-__default__} $FALLBACK"
@@ -167,7 +191,8 @@ rc=1
 for m in $CANDIDATES; do
   [ "$m" = "__default__" ] && m=""
   LOG="$SOP_HOME/logs/${ROLE}_${STAMP}_${m:-default}.log"
-  echo "角色：$ROLE  适配器：$ADAPTER  模型：${m:-默认}  日志：$LOG"
+  ADAPTER_SESSION_FILE="${LOG%.log}.sid"   # 适配器把会话 ID 写到这里；不支持续接的适配器不写
+  echo "角色：$ROLE  适配器：$ADAPTER  模型：${m:-默认}  日志：$LOG${RESUME:+  续接第 $TURN 轮}"
   run_with_timeout "$TIMEOUT_MIN" "$LOG"
   rc=$?
   if [ $rc -eq 124 ]; then
@@ -183,6 +208,12 @@ for m in $CANDIDATES; do
   fi
   break
 done
+
+SID="$(head -1 "$ADAPTER_SESSION_FILE" 2>/dev/null)"; rm -f "$ADAPTER_SESSION_FILE"
+if [ $PROBE -eq 0 ] && [ -n "$SID" ] && [ $rc -ne 75 ]; then
+  printf '%s\n' "id=$SID" "role=$ROLE" "adapter=$ADAPTER" "model=$m" "workdir=$WORKDIR" "brief=$BRIEF" "turn=$TURN" > "${LOG%.log}.session"
+  echo "小返工可续接：--resume $LOG"
+fi
 
 echo "--- 退出码 ${rc}，日志结尾："
 grep -v '^[[:space:]]*$' "$LOG" | tail -30
