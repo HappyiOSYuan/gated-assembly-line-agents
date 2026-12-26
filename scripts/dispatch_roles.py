@@ -18,6 +18,10 @@ BRIEF_IN_PROMPT = re.compile(r"((?:~|\.{1,2})?/?[^\s'\"`()（）,，。；;:：�
 CODER_WORD = re.compile(r"\bcoder\b|编码", re.I)
 DESIGNER_WORD = re.compile(r"\bdesigner\b|设计角色|设计师", re.I)
 
+# 工具结果说「已转到后台」：派发参数里没写 run_in_background 也可能在后台跑（新版子代理默认如此）
+BACKGROUND = re.compile(r'\s*(?:\{"resultType":\s*"task"|Async agent launched|Command running in background|Command was moved to the background)')
+TASK_ID = re.compile(r"(?:agentId:\s*|background with ID:\s*|background \(ID:\s*)([A-Za-z0-9]+)")
+
 
 def brief_in_prompt(prompt, cwd=None):
     """Absolute path of the first tasks/*.md the prompt names, or ''."""

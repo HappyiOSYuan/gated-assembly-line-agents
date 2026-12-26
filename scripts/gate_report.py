@@ -16,7 +16,9 @@
      怎么切轮次：一次派发（run_role.sh / 项目自己的派发脚本 / 子代理 / 主控直接改代码）开一轮；
      子代理（Agent / Task）按 dispatch_roles.py 认成编码 / 设计（prompt 里的 tasks/code-*.md、description 里的 coder 等），
      和脚本派发一样查关卡；认不出角色的记 subagent，不查。
-     后台任务等到它的完成通知，前台任务立即算完成；完成后的下一条用户消息就是用户对这一轮的反馈。
+     后台任务等到它的完成通知，前台任务等到它的结果（是不是后台看工具返回，不看派发参数）；
+     完成后主控收了尾（结束这一次回复）才算交给用户，再下一条用户消息才是对这一轮的反馈。
+     执行角色还在跑、或主控还在检查时用户说的话，不算反馈。
      派发到用户反馈之间跑过的检查都算这一轮的关卡；任务书里写明让执行代理收尾时跑的检查、
      主控读派发日志（tail/cat *.log / *.output）时看到的检查摘要也算（报告里标「执行方」）。
 
@@ -55,7 +57,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dispatch_roles import agent_role, resumed_brief, vcs_of  # noqa: E402
+from dispatch_roles import BACKGROUND, TASK_ID, agent_role, resumed_brief, vcs_of  # noqa: E402
 
 # ======================= stats =======================
 
@@ -172,7 +174,8 @@ USER_ACCEPT = re.compile(
     r"^(?:好了|可以了?|没问题了?|ok|okay|lgtm|通过|搞定|验收通过)[。!！.\s]*$|提交了|验收通过|改动没问题|"
     r"确认(?:了，?)?(?:可以|没问题|无误)|(?:这批|都|已经)可以了|^没问题了?|确认无误", re.I)
 NOT_FEEDBACK = re.compile(r"^(?:This session is being continued|\[Request interrupted|<command-|<local-command)")
-NOTIFY_ID = re.compile(r"<tool-use-id>(\S+?)</tool-use-id>")
+NOTICE = re.compile(r"<task-notification>.*?</task-notification>", re.S)
+NOTICE_ID = re.compile(r"<(?:tool-use-id|task-id)>([^<\s]+)</")
 ACCEPT_LINE = re.compile(r"轮次\s*(?:\d+|\?)|rounds\s*(?:\d+|\?)", re.I)
 DEFAULT_BUILD = (r"xcodebuild|gradlew?\b|npm run build|pnpm (?:run )?build|yarn build|swift build|"
                  r"cargo build|^make\b|build\.sh")
@@ -181,6 +184,8 @@ GATES = [  # (名字, 正则, 匹配对象)  "prog" = 脚本文件名；"seg" = 
     ("review_diff", re.compile(r"review_diff"), "prog"),
     ("design_lint", re.compile(r"design_lint"), "prog"),
     ("memory_check", re.compile(r"memory_check"), "prog"),
+    ("test", re.compile(r"\b(?:npm|pnpm|yarn)\b[^\n]*\b(?:test|typecheck|ui-test|visual|check|lint)\b|\b(?:vitest|vue-tsc|tsc|playwright|pytest)\b"
+                        r"|\bcargo (?:test|clippy|check)|\bswift test|\bgh (?:pr checks|run watch)|gf_(?:logic_test|uitest)"), "seg"),
     ("screenshot", re.compile(r"simctl io .*screenshot|adb .*screencap|screencapture|_shot\b"), "seg"),
 ]
 ENV_ASSIGN = re.compile(r"^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+")
@@ -294,6 +299,11 @@ def text_of(content):
     return "\n".join(b.get("text", "") for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
+def finished(text):
+    """完成通知里的调用号和任务号（有的通知只带任务号）。没有 <status> 的只是进度，不算完成。"""
+    return [i for n in NOTICE.findall(text) if "<status>" in n for i in NOTICE_ID.findall(n)]
+
+
 def events(path):
     """产出 (序号, 种类, 内容, tool_use_id)。序号与 session_search.py 一致；工具调用挂在前一条消息的序号上。"""
     idx = 0
@@ -306,13 +316,15 @@ def events(path):
             if d.get("type") not in ("user", "assistant") or d.get("isMeta"):
                 # 新版 Claude Code 把后台任务的完成通知记成 queue-operation / attachment，不是用户消息
                 if "<task-notification>" in line:
-                    for tid in NOTIFY_ID.findall(line):
+                    for tid in finished(line):
                         yield idx, "notify", "", tid
+                if d.get("type") == "system" and d.get("subtype") == "turn_duration":
+                    yield idx, "turn_end", "", None
                 continue
             content = (d.get("message") or {}).get("content")
             t = text_of(content).strip()
-            if "<task-notification>" in t[:200]:
-                for tid in NOTIFY_ID.findall(t):
+            if d["type"] == "user" and "<task-notification>" in t[:200]:
+                for tid in finished(t):
                     yield idx, "notify", "", tid
                 continue
             if t and not t.startswith("<system-reminder>"):
@@ -326,6 +338,8 @@ def events(path):
                 for b in content:
                     if isinstance(b, dict) and b.get("type") == "tool_use":
                         yield idx, "tool:" + b.get("name", ""), b.get("input") or {}, b.get("id")
+            if d["type"] == "assistant" and (d.get("message") or {}).get("stop_reason") not in (None, "tool_use"):
+                yield idx, "turn_end", "", None
 
 
 def session_cwd(path):
@@ -358,8 +372,8 @@ class Session:
         self.cmd_of = {}          # tool_use_id → 命令（用来认「读派发日志」的结果）
 
     # ---- 轮次 ----
-    def start(self, kind, brief, idx, tid, background, via="script"):
-        r = dict(kind=kind, brief=short_path(brief) or "?", at=idx, tid=tid, done=not background,
+    def start(self, kind, brief, idx, tid, done=False, via="script"):
+        r = dict(kind=kind, brief=short_path(brief) or "?", at=idx, tid=tid, task="", done=done, handed=False,
                  gates=set(self.loose), by_exec=set(), via=via)
         if brief in self.briefs:
             r["by_exec"] = gates_in(self.briefs[brief], self.build_re)
@@ -377,6 +391,8 @@ class Session:
 
     def role_of(self, seg):
         prog = os.path.basename(seg.split()[0])
+        if "--probe" in seg:      # 只是探测模型能不能用，不是派活
+            return None
         if prog == "run_role.sh":
             m = re.search(r"\b(coder|designer)\b", seg)
             return m.group(1) if m else None
@@ -391,6 +407,11 @@ class Session:
     # ---- 事件 ----
     def feed(self, idx, kind, payload, tid):
         if kind == "result":
+            bg = BACKGROUND.match(payload[:600])
+            task = TASK_ID.search(payload[:600]) if bg else None
+            for r in self.open:
+                if r["tid"] == tid and not r["task"]:
+                    r["done"], r["task"] = not bg, task.group(1) if task else ""
             cmd = self.cmd_of.pop(tid, "")
             if cmd and LOG_READ.search(cmd):
                 found = {n for n, rx in LOG_SIGNS if rx.search(payload)}
@@ -401,14 +422,13 @@ class Session:
         if kind == "tool:Bash":
             cmd = payload.get("command", "")
             self.cmd_of[tid] = cmd
-            bg = bool(payload.get("run_in_background"))
             if ACCEPT_LINE.search(cmd):
                 self.accept_at = None
             hit = set()
             for seg in heads(cmd):
                 role = self.role_of(seg)
                 if role:
-                    self.start(role, brief_of(seg), idx, tid, bg)
+                    self.start(role, brief_of(seg), idx, tid)
                     continue
                 prog = os.path.basename(seg.split()[0])
                 hit |= {n for n, rx, on in GATES if rx.search(seg if on == "seg" else prog)}
@@ -421,8 +441,11 @@ class Session:
             if role is None and (payload.get("subagent_type") or "").lower() in ("explore", "plan", "web-fetch",
                                                                                   "claude-code-guide", "statusline-setup"):
                 return   # 只读子代理：查资料，不是派活
-            self.start(role or "subagent", brief or (payload.get("description") or "?")[:40], idx, tid,
-                       bool(payload.get("run_in_background")), via="agent")
+            self.start(role or "subagent", brief or (payload.get("description") or "?")[:40], idx, tid, via="agent")
+        elif kind == "tool:SendMessage":
+            for r in self.open:      # 交给用户之前又让同一个子代理接着干：这一轮还没完
+                if r["task"] and r["task"] == payload.get("to"):
+                    r["done"] = r["handed"] = False
         elif kind in EDIT_TOOLS:
             fp = os.path.expanduser(payload.get("file_path", "") or payload.get("notebook_path", ""))
             body = payload.get("content") or payload.get("new_string") or ""
@@ -431,19 +454,22 @@ class Session:
             if kind == "tool:Write" and fp:
                 self.briefs[fp] = body
             if fp and not DOC_FILE.search(fp) and not any(r["kind"] == "lead-edit" for r in self.open):
-                self.start("lead-edit", fp, idx, tid, False)
+                self.start("lead-edit", fp, idx, tid, done=True)
         elif kind == "notify":
             for r in self.open:
-                if r["tid"] == tid:
-                    r["done"] = True
+                if tid in (r["tid"], r["task"]):
+                    r["done"], r["handed"] = True, False   # 主控收到通知后还要再收一次尾
+        elif kind == "turn_end":
+            for r in self.open:
+                r["handed"] = r["done"]
         elif kind == "user_text":
             if NOT_FEEDBACK.search(payload):
                 return
             self.on_user(idx, payload)
 
     def on_user(self, idx, text):
-        done = [r for r in self.open if r["done"]]
-        self.open = [r for r in self.open if not r["done"]]
+        done = [r for r in self.open if r["handed"]]
+        self.open = [r for r in self.open if not r["handed"]]
         short = re.sub(r"\s+", " ", text)[:60]
         is_accept = bool(USER_ACCEPT.search(text.strip()))
         if is_accept:

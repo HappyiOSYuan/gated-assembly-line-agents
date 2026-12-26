@@ -24,12 +24,10 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dispatch_roles import agent_role  # noqa: E402
+from dispatch_roles import BACKGROUND, TASK_ID, agent_role  # noqa: E402
 
 BASE = os.path.expanduser("~/.claude/projects")
 POS = r"(?:^|[;&|(\n])\s*(?:[A-Za-z_]\w*=\S*\s+)*(?:(?:bash|sh|zsh|env)\s+)?"
-BACKGROUND = re.compile(r'\s*(?:\{"resultType":\s*"task"|Async agent launched|Command running in background|Command was moved to the background)')
-TASK_ID = re.compile(r"(?:agentId:\s*|background with ID:\s*|background \(ID:\s*)([A-Za-z0-9]+)")
 NOTICE = re.compile(r"<task-notification>.*?</task-notification>", re.S)
 CHECK = re.compile(
     r"\b(?:npm|pnpm|yarn)\b[^|;&\n]*\b(?:test|typecheck|build|ui-test|visual|check|lint)|\bnpx [^|;&\n]*(?:vitest|tsc|playwright)"
