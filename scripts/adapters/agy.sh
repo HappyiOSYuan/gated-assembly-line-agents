@@ -2,6 +2,7 @@
 # 无头模式会自动拒绝 shell 命令：任务书里写明「不运行任何命令」，素材由主控提前准备好。
 # --print-timeout 必须为 0（非 0 时只打印帮助）。
 # 会话 ID 只有 JSON 输出里有：用 --output-format json 跑，再把正文还原到日志；解析不了就原样输出。
+ADAPTER_CLI=agy
 ADAPTER_QUOTA_RE='RESOURCE_EXHAUSTED|quota reached'
 # 工具被拒、什么都没说时 agy 仍然退出 0，只留这一行：run_role.sh 据此按失败处理
 ADAPTER_EMPTY_RE='^agy: no output produced'

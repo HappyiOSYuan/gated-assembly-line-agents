@@ -2,3 +2,4 @@ __pycache__/
 config.sh
 !examples/**/config.sh
 .sop/
+tests/.tmp/

@@ -57,6 +57,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dispatch_log  # noqa: E402
 from dispatch_roles import BACKGROUND, TASK_ID, agent_role, resumed_brief, vcs_of  # noqa: E402
 
 # ======================= stats =======================
@@ -585,8 +586,30 @@ def dt_of(path):
     return datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
 
 
+def other_leads(projs, since):
+    """派发记录里 Claude Code 日志没有的那些（主控是别家 CLI）。只有派发和结果，看不到用户怎么回复。"""
+    import datetime
+    rows = collections.defaultdict(list)
+    for e in dispatch_log.read():
+        slug = re.sub(r"[^A-Za-z0-9]", "-", e["root"]).lower()
+        if not any(p in slug for p in projs) or (since and datetime.date.fromtimestamp(e["t"]).isoformat() < since):
+            continue
+        if e["lead"] == "claude" and e.get("session") and glob.glob(os.path.expanduser(f"~/.claude/projects/*/{e['session']}.jsonl")):
+            continue
+        rows[e["lead"], e["role"]].append(e)
+    name = {"coder": "编码派发", "designer": "设计派发"}
+    for (lead, role), es in sorted(rows.items()):
+        c = collections.Counter(e["result"] or "没记到结束" for e in es)
+        again = collections.Counter(e["brief"] for e in es if e.get("brief"))
+        print(f"主控 {lead} · {name[role]} {len(es)} 轮：" + " · ".join(f"{k} {v}" for k, v in c.most_common())
+              + f"；同一任务书派了 ≥2 次的 {sum(n > 1 for n in again.values())} 份（来自派发记录，看不到用户回复）")
+    return bool(rows)
+
+
 def cmd_rounds(a):
     projs, files = project_files(a.project, a.since)
+    if other_leads(projs, a.since):
+        print()
     if not files:
         print(f"没找到会话（项目 {', '.join(projs)}）")
         return 0

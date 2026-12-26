@@ -17,6 +17,14 @@ DESIGNER_FALLBACK=""                # 留空 = 不自动降级，额度用完停
 DESIGNER_TIMEOUT_MIN=30            # 单次运行上限（分钟），超时终止并记「未完成 · timeout」；0 = 不限
 DESIGN_DIR="DesignMockups"          # 设计稿根目录（相对项目根），建议加入版本库忽略
 
+# ---- 主控 ----
+LEAD_CLI="claude"                   # 平时的主控：claude | agy；scripts/takeover_lead.sh --start 用它开主控会话
+LEAD_MODEL=""                       # 留空 = 该 CLI 的默认模型
+
+# ---- 派发前的关卡（换哪个主控都生效）----
+MAX_DISPATCH=2                      # 同一份编码任务书 7 天内最多直接派几次，再派要用户同意（--approved "<用户原话>"）
+SCOPE_CHECK="auto"                  # auto = 只在 svn 里要求派编码前跑过 scope start | on | off
+
 # ---- 备选主控（主控额度不足时，scripts/takeover_lead.sh 使用）----
 LEAD_BACKUP_CLI="agy"               # 可选：agy | claude
 LEAD_BACKUP_MODEL=""                # 如 "gemini-4-neon-high"

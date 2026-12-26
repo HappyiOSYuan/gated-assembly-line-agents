@@ -6,10 +6,11 @@
 #   run_role.sh designer -d <设计目录> -f <任务书.md> [-m 模型] [--base <原稿目录>]
 #   run_role.sh coder    "<一句话任务>"
 #   run_role.sh coder    --resume <上次的日志.log> -f <返工说明.md>   # 小返工：接着上次的会话做（设计角色同理，-d 可省）
+#   run_role.sh coder    -f <任务书.md> --approved "<用户原话>"   # 熔断后用户同意再派，才加这个
 #   run_role.sh --probe coder|designer        # 让角色只回复 OK，确认 CLI 和模型可用
 #
 # 行为：
-#   - 读取 config.sh（$SOP_CONFIG → <项目根>/.sop/config.sh → skill 目录 config.sh）
+#   - 读取 config.sh（$SOP_CONFIG → <项目根>/.sop/config.sh → worktree 的主工作区 .sop/config.sh → skill 目录 config.sh）
 #   - 依次尝试 主模型 → 备用模型：日志里出现适配器声明的额度报错就换下一个
 #   - 设计角色：在设计目录里运行，项目根作为可读目录；已有 index.html / handoff.md 先备份成 _rN；
 #     结束后自动跑 design_lint.py
@@ -24,6 +25,10 @@
 #   - 提交绊线（git）：执行角色的进程带着记录用的 git hook（scripts/githooks/），它在本仓库提交、动分支或推送
 #     就留下记录 → 报警，退出码 3，写进 leader-handoff.md。主控自己同时做的 git 操作不带这个 hook，
 #     只提示「有变化但不是执行角色留下的」，不算越权。svn 没有客户端 hook，仍靠前后比对 svnversion
+#   - 派发前两道关（dispatch_log.py，换哪个主控都生效）：同一份编码任务书 7 天内第 3 次派发、
+#     svn 里没有新的 scope start 快照 → 不派，退出码 5。config 里 MAX_DISPATCH / SCOPE_CHECK / SCOPE_DIR 可调
+#   - 每次派发的开始和结束记进 $SOP_HOME/events.jsonl，flow.py / gate_report.py 读它
+#   - 派发前先查执行角色的 CLI 找不找得到：找不到就不派，退出码 6，不算一次派发（多半是主控在沙箱里跑）
 #   - 空产出：退出码 0 但没有任何正文（例如 agy 被拒读文件后什么都没说）算失败，退出码 4
 # 启动建议：用主控代理自己的「后台任务」功能运行本脚本（终端可见、完成会通知），
 #          不要用 ( cmd & ) / nohup 脱离启动。
@@ -46,9 +51,16 @@ project_root() {  # 取最内层的工作区（git 仓库可能包着 svn 检出
 }
 ROOT="$(project_root)"
 
+# 独立 worktree 里通常没有 .sop/（被 git 忽略）：退回主工作区的配置
+main_config() {
+  local common
+  common="$(cd "$ROOT" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+  case "$common" in */.git) echo "${common%/.git}/.sop/config.sh" ;; esac
+}
+
 load_config() {
   local c
-  for c in "${SOP_CONFIG:-}" "$ROOT/.sop/config.sh" "$SKILL_DIR/config.sh"; do
+  for c in "${SOP_CONFIG:-}" "$ROOT/.sop/config.sh" "$(main_config)" "$SKILL_DIR/config.sh"; do
     if [ -n "$c" ] && [ -f "$c" ]; then
       # shellcheck disable=SC1090
       . "$c"; echo "config: $c" >&2; return 0
@@ -58,18 +70,19 @@ load_config() {
   exit 2
 }
 
-usage() { sed -n 2,28p "$0" >&2; exit 2; }
+usage() { sed -n 2,33p "$0" >&2; exit 2; }
 
 PROBE=0
 if [ "${1:-}" = "--probe" ]; then PROBE=1; shift; fi
 ROLE="${1:-}"; shift || true
 case "$ROLE" in coder|designer) ;; *) usage ;; esac
 
-TASK="" DIR="" BASE="" MODEL_OVERRIDE="" BRIEF="" RESUME=""
+TASK="" DIR="" BASE="" MODEL_OVERRIDE="" BRIEF="" RESUME="" APPROVED=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -f) TASK="$(cat "$2")"; BRIEF="$(cd "$(dirname "$2")" 2>/dev/null && pwd)/$(basename "$2")"; shift 2 ;;
     --resume) RESUME="${2:?--resume 需要上次的日志路径}"; shift 2 ;;
+    --approved) APPROVED="${2:?--approved 需要用户原话}"; shift 2 ;;
     -d) DIR="$2"; shift 2 ;;
     -m) MODEL_OVERRIDE="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
@@ -128,6 +141,13 @@ if [ -n "$RESUME" ]; then
   MODEL="$(session_get model)"; FALLBACK=""
 fi
 
+if [ -n "${ADAPTER_CLI:-}" ] && ! command -v "$ADAPTER_CLI" >/dev/null 2>&1; then
+  echo "[没有派发] 找不到命令 ${ADAPTER_CLI}，不算一次派发。" >&2
+  echo "主控在沙箱里跑命令时常见：申请在沙箱外运行（agy 是 BypassSandbox），再跑同一条命令。沙箱外也找不到，就是没装或不在 PATH 里。" >&2
+  echo "当前 PATH：$PATH" >&2
+  exit 6
+fi
+
 if [ $PROBE -eq 1 ]; then
   TASK="只回复 OK 两个字母，不要做任何其他事。"
   PREAMBLE=""
@@ -138,6 +158,13 @@ PROMPT="$TASK"
 [ -n "$PREAMBLE" ] && PROMPT="$PREAMBLE
 
 $TASK"
+
+export SOP_HOME
+if [ $PROBE -eq 0 ]; then
+  python3 -I "$HERE/dispatch_log.py" check --role "$ROLE" --root "$ROOT" --brief "$BRIEF" --approved "$APPROVED" \
+    --max "${MAX_DISPATCH:-2}" --scope "${SCOPE_CHECK:-auto}" --scope-dir "${SCOPE_DIR:-$SOP_HOME/scope}"
+  [ $? -eq 5 ] && exit 5   # 只认明确的拒绝；检查脚本自己坏了照常派
+fi
 
 if [ "$ROLE" = designer ] && [ $PROBE -eq 0 ] && [ -f "$DIR/index.html" ]; then
   n=0; while [ -e "$DIR/index_r${n}.html" ]; do n=$((n+1)); done
@@ -199,7 +226,14 @@ if [ -z "$RESUME" ] && [ "${SOP_FORCE_FALLBACK:-0}" = "1" ] && [ -n "$FALLBACK" 
 else
   CANDIDATES="${MODEL:-__default__} $FALLBACK"
 fi
-rc=1
+EVENT_ID="${STAMP}_$$"
+LOG="$SOP_HOME/logs/${ROLE}_${STAMP}.log"
+if [ $PROBE -eq 0 ]; then
+  python3 -I "$HERE/dispatch_log.py" start --id "$EVENT_ID" --role "$ROLE" --root "$ROOT" --brief "$BRIEF" --title "$TASK_TITLE" \
+    --adapter "$ADAPTER" --model "$MODEL" --pid $$ --turn "$TURN" --timeout "$TIMEOUT_MIN" --approved "$APPROVED" --lead "${LEAD_CLI:-}"
+  [ -z "$APPROVED" ] || handoff_note "用户同意再派：「${APPROVED}」"
+fi
+rc=1 STATUS=""
 for m in $CANDIDATES; do
   [ "$m" = "__default__" ] && m=""
   LOG="$SOP_HOME/logs/${ROLE}_${STAMP}_${m:-default}.log"
@@ -267,5 +301,13 @@ if [ "$ROLE" = designer ] && [ $PROBE -eq 0 ] && [ -f "$DIR/index.html" ]; then
   else
     python3 -I "$HERE/design_lint.py" "$DIR" --limit 5
   fi
+fi
+
+if [ $PROBE -eq 0 ]; then
+  case "$rc" in
+    0) case "$STATUS" in 受阻|[Bb]locked) RESULT=blocked ;; 部分完成|[Pp]artial) RESULT=partial ;; *) RESULT=ok ;; esac ;;
+    3) RESULT=overstep ;; 4) RESULT=empty ;; 75) RESULT=quota ;; 124) RESULT=timeout ;; *) RESULT=failed ;;
+  esac
+  python3 -I "$HERE/dispatch_log.py" end --id "$EVENT_ID" --rc "$rc" --result "$RESULT" --model "$m" --log "$LOG"
 fi
 exit $rc

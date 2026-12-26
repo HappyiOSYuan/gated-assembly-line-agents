@@ -4,6 +4,7 @@
 #   {"permissions":{"deny":["Shell(svn commit)","Shell(svn ci)","Shell(git commit)","Shell(git push)"]}}
 # 实测（cursor-agent 2026.12.04）：按命令前缀匹配，`git commit -m x` 被拦，`git -c k=v commit` 拦不住。
 # 没配也有兜底：run_role.sh 给执行角色挂了记录用的 git hook，它提交/推送就报警（退出码 3）。
+ADAPTER_CLI=cursor-agent
 ADAPTER_QUOTA_RE='usage limit|quota|out of (fast |premium )?requests|exceeded.*(limit|usage)|limit (reached|exceeded)|upgrade (your|to) (plan|pro)|insufficient (credits|balance)|spend limit'
 
 adapter_run() {  # <model> <workdir> <extra_dir> <prompt>
