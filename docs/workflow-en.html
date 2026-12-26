@@ -406,7 +406,7 @@ body { background: #EEF1F1; }
       <text class="node-body" x="18" y="64">gf_task_brief: file:line + tagged memory</text>
       <text class="node-body" x="18" y="81">Screenshot = layout ref; parts per library</text>
       <text class="node-body" x="18" y="98">Add mockup path; text = original page</text>
-      <text class="node-body" x="18" y="115">Tell user the ETA after dispatch</text>
+      <text class="node-body" x="18" y="115">List OKs + check budget; tell user ETA</text>
       <g class="tool-annotation" transform="translate(16 125)">
         <g><rect class="mini-tool-chip" width="105" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">scope.py start</text></g>
         <g transform="translate(111 0)"><rect class="mini-tool-chip" width="90" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">gf_task_brief</text></g>
@@ -448,7 +448,7 @@ body { background: #EEF1F1; }
     <path class="decision-code who-lead" d="M565 1240 L630 1268 L565 1296 L500 1268 Z"/>
     <text class="decision-text" x="565" y="1268">Approved?</text>
     <path class="flow-return" d="M630 1268 H1300 V1078"/>
-    <g transform="translate(755 1256)"><rect class="edge-label-bg" width="218" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">No, back w/ issues (≤2 rounds stop)</text></g>
+    <g transform="translate(745 1256)"><rect class="edge-label-bg" width="270" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">No, small fix resumes session (≤2 rounds)</text></g>
 
     <!-- Step 6: simulator check -->
     <line class="divider" x1="24" y1="1340" x2="1476" y2="1340"/>
@@ -671,7 +671,7 @@ body { background: #EEF1F1; }
       <rect class="limits-card" x="516" y="3134" width="468" height="232" rx="12"/>
       <text class="shared-label" x="538" y="3163">Costs</text>
       <text class="shared-copy" x="538" y="3192">Slower: full lane waits on the user twice (gate, acceptance)</text>
-      <text class="shared-copy" x="538" y="3214">More tokens: each role call is a fresh session re-reading code</text>
+      <text class="shared-copy" x="538" y="3214">More tokens: new tasks re-read code; small fixes can resume</text>
       <text class="shared-copy" x="538" y="3236">Setup: install, log in, probe CLIs; maintain config.sh, adapters</text>
       <text class="shared-copy" x="538" y="3258">User in the loop: directions, acceptance, commits</text>
       <text class="shared-copy" x="538" y="3280">Rules pile up: keep in check with line caps + --audit-rules</text>

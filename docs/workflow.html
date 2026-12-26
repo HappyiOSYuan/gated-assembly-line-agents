@@ -405,7 +405,7 @@ body { background: #EEF1F1; }
       <text class="node-body" x="18" y="64">gf_task_brief 定位文件:行 + 抄相关记忆</text>
       <text class="node-body" x="18" y="81">截图只作布局参考，写明组件按组件库</text>
       <text class="node-body" x="18" y="98">补设计稿路径，文案以原页面为准</text>
-      <text class="node-body" x="18" y="115">派完告诉用户预计多久</text>
+      <text class="node-body" x="18" y="115">写明已授权、验证预算；派完报预计时长</text>
       <g class="tool-annotation" transform="translate(16 125)">
         <g><rect class="mini-tool-chip" width="105" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">scope.py start</text></g>
         <g transform="translate(111 0)"><rect class="mini-tool-chip" width="90" height="18" rx="5"/><circle class="owner-dot-claude" cx="8" cy="9" r="2.5"/><text class="mini-tool-text mono" x="14" y="12.5">gf_task_brief</text></g>
@@ -447,7 +447,7 @@ body { background: #EEF1F1; }
     <path class="decision-code who-lead" d="M565 1240 L630 1268 L565 1296 L500 1268 Z"/>
     <text class="decision-text" x="565" y="1268">审核通过？</text>
     <path class="flow-return" d="M630 1268 H1300 V1078"/>
-    <g transform="translate(760 1256)"><rect class="edge-label-bg" width="204" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">不通过，带问题退回（≤2 轮熔断）</text></g>
+    <g transform="translate(760 1256)"><rect class="edge-label-bg" width="238" height="24" rx="12"/><text class="edge-label-warn" x="11" y="16">不通过，小修续接原会话（≤2 轮熔断）</text></g>
 
     <!-- Step 6: simulator check -->
     <line class="divider" x1="24" y1="1340" x2="1476" y2="1340"/>
@@ -670,7 +670,7 @@ body { background: #EEF1F1; }
       <rect class="limits-card" x="516" y="3134" width="468" height="232" rx="12"/>
       <text class="shared-label" x="538" y="3163">代价</text>
       <text class="shared-copy" x="538" y="3192">慢：重装道要停下等用户两次（方向门、验收）</text>
-      <text class="shared-copy" x="538" y="3214">费 token：每次调起角色都是新会话，重读任务书和代码</text>
+      <text class="shared-copy" x="538" y="3214">费 token：新任务开新会话，重读任务书和代码；小修可续接</text>
       <text class="shared-copy" x="538" y="3236">接入：装 CLI、登录、探活，维护 config.sh 和适配器</text>
       <text class="shared-copy" x="538" y="3258">用户全程参与：选方向、验收、提交</text>
       <text class="shared-copy" x="538" y="3280">规则越积越多：靠行数上限 + --audit-rules 控制</text>
