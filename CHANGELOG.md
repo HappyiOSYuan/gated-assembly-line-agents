@@ -4,6 +4,11 @@
 
 ## English
 
+### 2026-12-25 (2)
+- **New checks are tested on both sides** (`templates/rule-enforcers.md`): a new lint, hook or alarm must fire on a real past mistake and must also let a legitimate action from real work through.
+- Why: the "executor committed or pushed" alarm in `run_role.sh` has fired 3 times, and all 3 were the lead's own git actions (pull, branch switch, merge) while the designer ran in the background. The alarm itself is not fixed yet.
+- Source: rebelytics/one-skill-to-rule-them-all (task-observer).
+
 ### 2026-12-25
 - **Small fixes resume the same session** (⑥): `run_role.sh coder|designer --resume <previous log> -f <fix-notes.md>`. Each run stores its session ID, model and brief in a `.session` file beside the log, and `--resume` accepts only that file: cursor-agent silently opens an empty session when given an unknown ID. A resumed run keeps the previous model and refuses a different role, adapter or folder. It still counts as a round of the original brief in `dispatch_guard.py` and `gate_report.py`. Works with cursor-agent, agy and claude; codex and aider start fresh sessions as before.
 - **Brief template**: new "authorized" section (what the user has already agreed to, so the executor doesn't stop halfway) and a verification budget (each check passes once after the last edit; after a fix, rerun only what failed or was affected).
@@ -128,6 +133,11 @@
 ---
 
 ## 中文
+
+### 2026-12-25 (2)
+- **新检查要测两面**（`templates/rule-enforcers.md`）：新的 lint、hook 或报警，既要在真实犯过的错上报出来，也要放行一条真实工作里的正常操作。
+- 原因：`run_role.sh` 的「越权提交」报警响过 3 次，3 次都是设计稿在后台跑时主控自己的 git 操作（拉取、切分支、合并）。报警本身还没修。
+- 来源：rebelytics/one-skill-to-rule-them-all（task-observer）。
 
 ### 2026-12-25
 - **小返工续接原会话**（⑥）：`run_role.sh coder|designer --resume <上次日志> -f <返工说明.md>`。每次运行把会话 ID、模型、任务书记在日志旁的 `.session` 文件，`--resume` 只认这个文件，因为 cursor-agent 遇到不存在的 ID 不报错，会悄悄开空会话。续接沿用上次的模型；角色、适配器或目录对不上就拒绝。`dispatch_guard.py` 和 `gate_report.py` 仍把它算成原任务书的一轮。支持 cursor-agent、agy、claude；codex 和 aider 照旧每次开新会话。
