@@ -3,10 +3,12 @@
 #
 # 用法：
 #   takeover_lead.sh              # 启动备选主控，先读 AGENTS.md / MEMORY.md / leader-handoff.md
+#   takeover_lead.sh --start      # 不是接管：按 LEAD_CLI / LEAD_MODEL 正常开一个主控会话，照本 skill 走流程
 #   takeover_lead.sh -m MODEL     # 指定本次接管模型
 #   takeover_lead.sh -c           # 继续上一次接管会话（需 CLI 支持 -c）
 #
 # 配置（在 <项目根>/.sop/config.sh 里填写）：
+#   LEAD_CLI="claude"  LEAD_MODEL=""    # --start 用
 #   LEAD_BACKUP_CLI="agy"                 # 可选：agy | claude | codex 等交互式 CLI
 #   LEAD_BACKUP_MODEL="gemini-4-neon-high"
 #   SOP_HOME="${HOME}/.cache/gated-assembly-line-agents"
@@ -39,12 +41,14 @@ done
 
 CLI="${LEAD_BACKUP_CLI:-agy}"
 MODEL="${LEAD_BACKUP_MODEL:-}"
+START=0
+if [ "${1:-}" = "--start" ]; then START=1; CLI="${LEAD_CLI:-claude}"; MODEL="${LEAD_MODEL:-}"; shift; fi
 CONTINUE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -m) MODEL="$2"; shift 2 ;;
     -c) CONTINUE=1; shift ;;
-    -h|--help) sed -n 2,14p "$0" >&2; exit 0 ;;
+    -h|--help) sed -n 2,17p "$0" >&2; exit 0 ;;
     *) echo "usage: $0 [-m MODEL] [-c]" >&2; exit 2 ;;
   esac
 done
@@ -63,6 +67,12 @@ PROMPT="你现在临时接管本工程（$ROOT）的主控角色（原主控额�
 5. 每完成或派出一件事，就在 $HANDOFF 末尾追加一行：时间、做了什么、任务书路径、结果或待用户确认事项，方便原主控恢复后接手。
 读完后用两三句话告诉用户你接手了什么、现在在等什么，然后等用户指示。"
 
+if [ $START -eq 1 ]; then
+  PROMPT="你是本工程（$ROOT）的主控。先读流程文件 $SKILL_DIR/SKILL.md（中文版 SKILL.zh-CN.md）和 $SKILL_DIR/references/lead-cli.md 里你这个 CLI 的那一段，再读 AGENTS.md、.agents/MEMORY.md（如有）和 $HANDOFF 的最近几行。
+派发编码 / 设计一律用 $HERE/run_role.sh。它拒绝派发时照提示停下来问用户，不要绕过。
+读完用两三句话说你准备好了，然后等用户给需求。"
+fi
+
 cd "$ROOT" || exit 1
 
 case "$CLI" in
@@ -70,17 +80,17 @@ case "$CLI" in
     args=()
     [ -n "$MODEL" ] && args+=(--model "$MODEL")
     if [ $CONTINUE -eq 1 ]; then
-      exec agy "${args[@]}" -c
+      exec agy ${args[@]+"${args[@]}"} -c
     fi
-    exec agy "${args[@]}" --add-dir "$SOP_HOME" -i "$PROMPT"
+    exec agy ${args[@]+"${args[@]}"} --add-dir "$SOP_HOME" --add-dir "$SKILL_DIR" -i "$PROMPT"
     ;;
   claude)
     args=()
     [ -n "$MODEL" ] && args+=(--model "$MODEL")
     if [ $CONTINUE -eq 1 ]; then
-      exec claude "${args[@]}" -c
+      exec claude ${args[@]+"${args[@]}"} -c
     fi
-    exec claude "${args[@]}" --add-dir "$SOP_HOME" "$PROMPT"
+    exec claude ${args[@]+"${args[@]}"} --add-dir "$SOP_HOME" "$SKILL_DIR" -- "$PROMPT"
     ;;
   *)
     echo "暂未内置 $CLI 的交互启动参数，请手动启动后先读：$HANDOFF" >&2

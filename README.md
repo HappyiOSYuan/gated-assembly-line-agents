@@ -35,7 +35,8 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 | `scripts/session_search.py` | Search past local session transcripts without an LLM to verify previous user rulings |
 | `scripts/gate_report.py` | Gate diagnosis without an LLM: `stats` over handoff records (old acceptance lines, blocked / timeout); `rounds` counts rounds and rejections from transcripts, with `--list` showing the user's own words; `runs` counts how often each check script ran vs flagged a problem across sessions; `session` lists skipped gates, leaks and breaker violations in a lead transcript with `session#index` evidence |
 | `scripts/hooks/dispatch_guard.py` | Optional Claude Code hook on script and sub-agent dispatches: in svn, no coder dispatch without a fresh `scope start`; the 3rd dispatch of the same brief in a session asks the user first |
-| `scripts/takeover_lead.sh` | Hand over the lead role to a backup CLI via shared `leader-handoff.md` when quota runs out |
+| `scripts/dispatch_log.py` | Dispatch log plus the two pre-dispatch gates (3rd dispatch of a brief, svn scope snapshot); called by `run_role.sh`, any lead |
+| `scripts/takeover_lead.sh` | `--start` opens a lead session with `LEAD_CLI`; otherwise hand over the lead role to a backup CLI via shared `leader-handoff.md` when quota runs out |
 | `scripts/handoff_rotate.py` | Keep only the last 7 days in `leader-handoff.md`, archive the rest (auto-run by `takeover_lead.sh`) |
 | `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, spec review, self-test checklist, module doc, rule ↔ enforcer table |
 | `references/` | Design gate, 6-dimension design review rubric, review checklist, worst-case UI stress test, runtime verification, memory & lead handover, token saving, pitfalls, module doc |
@@ -55,7 +56,8 @@ Copy (or clone) the folder where your lead agent discovers skills:
 |---|---|
 | Claude Code | `~/.claude/skills/gated-assembly-line-agents/` (all projects) or `<project>/.claude/skills/` |
 | Cursor | `<project>/.cursor/skills/gated-assembly-line-agents/` |
-| Codex / Gemini / Antigravity | `<project>/.agents/skills/gated-assembly-line-agents/` |
+| Antigravity CLI (agy) | `<project>/.agents/skills/gated-assembly-line-agents/` or `~/.agents/skills/` |
+| Codex / Gemini | `<project>/.agents/skills/gated-assembly-line-agents/` |
 | Anything else | Point the agent at `SKILL.md` |
 
 ```bash
@@ -65,6 +67,8 @@ mkdir -p .sop && cp ~/.claude/skills/gated-assembly-line-agents/config.example.s
 ~/.claude/skills/gated-assembly-line-agents/scripts/run_role.sh --probe coder
 ~/.claude/skills/gated-assembly-line-agents/scripts/run_role.sh --probe designer
 ```
+
+**Which lead?** Claude Code is the most used one. Antigravity CLI (Gemini) is partly tested as lead; `references/lead-cli.md` lists what works with each. The circuit breaker, the svn scope check and `flow.py` progress work with any lead that dispatches through `run_role.sh`.
 
 Then create an `AGENTS.md` at your project root (roles, rule index, per-task checklist). `examples/ios-uikit-swiftui/AGENTS.excerpt.md` is a starting point.
 

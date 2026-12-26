@@ -6,6 +6,7 @@
 #   run_role.sh designer -d <设计目录> -f <任务书.md> [-m 模型] [--base <原稿目录>]
 #   run_role.sh coder    "<一句话任务>"
 #   run_role.sh coder    --resume <上次的日志.log> -f <返工说明.md>   # 小返工：接着上次的会话做（设计角色同理，-d 可省）
+#   run_role.sh coder    -f <任务书.md> --approved "<用户原话>"   # 熔断后用户同意再派，才加这个
 #   run_role.sh --probe coder|designer        # 让角色只回复 OK，确认 CLI 和模型可用
 #
 # 行为：
@@ -24,6 +25,9 @@
 #   - 提交绊线（git）：执行角色的进程带着记录用的 git hook（scripts/githooks/），它在本仓库提交、动分支或推送
 #     就留下记录 → 报警，退出码 3，写进 leader-handoff.md。主控自己同时做的 git 操作不带这个 hook，
 #     只提示「有变化但不是执行角色留下的」，不算越权。svn 没有客户端 hook，仍靠前后比对 svnversion
+#   - 派发前两道关（dispatch_log.py，换哪个主控都生效）：同一份编码任务书 7 天内第 3 次派发、
+#     svn 里没有新的 scope start 快照 → 不派，退出码 5。config 里 MAX_DISPATCH / SCOPE_CHECK / SCOPE_DIR 可调
+#   - 每次派发的开始和结束记进 $SOP_HOME/events.jsonl，flow.py / gate_report.py 读它
 #   - 空产出：退出码 0 但没有任何正文（例如 agy 被拒读文件后什么都没说）算失败，退出码 4
 # 启动建议：用主控代理自己的「后台任务」功能运行本脚本（终端可见、完成会通知），
 #          不要用 ( cmd & ) / nohup 脱离启动。
@@ -58,18 +62,19 @@ load_config() {
   exit 2
 }
 
-usage() { sed -n 2,28p "$0" >&2; exit 2; }
+usage() { sed -n 2,32p "$0" >&2; exit 2; }
 
 PROBE=0
 if [ "${1:-}" = "--probe" ]; then PROBE=1; shift; fi
 ROLE="${1:-}"; shift || true
 case "$ROLE" in coder|designer) ;; *) usage ;; esac
 
-TASK="" DIR="" BASE="" MODEL_OVERRIDE="" BRIEF="" RESUME=""
+TASK="" DIR="" BASE="" MODEL_OVERRIDE="" BRIEF="" RESUME="" APPROVED=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -f) TASK="$(cat "$2")"; BRIEF="$(cd "$(dirname "$2")" 2>/dev/null && pwd)/$(basename "$2")"; shift 2 ;;
     --resume) RESUME="${2:?--resume 需要上次的日志路径}"; shift 2 ;;
+    --approved) APPROVED="${2:?--approved 需要用户原话}"; shift 2 ;;
     -d) DIR="$2"; shift 2 ;;
     -m) MODEL_OVERRIDE="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
@@ -139,6 +144,13 @@ PROMPT="$TASK"
 
 $TASK"
 
+export SOP_HOME
+if [ $PROBE -eq 0 ]; then
+  python3 -I "$HERE/dispatch_log.py" check --role "$ROLE" --root "$ROOT" --brief "$BRIEF" --approved "$APPROVED" \
+    --max "${MAX_DISPATCH:-2}" --scope "${SCOPE_CHECK:-auto}" --scope-dir "${SCOPE_DIR:-$SOP_HOME/scope}"
+  [ $? -eq 5 ] && exit 5   # 只认明确的拒绝；检查脚本自己坏了照常派
+fi
+
 if [ "$ROLE" = designer ] && [ $PROBE -eq 0 ] && [ -f "$DIR/index.html" ]; then
   n=0; while [ -e "$DIR/index_r${n}.html" ]; do n=$((n+1)); done
   cp "$DIR/index.html" "$DIR/index_r${n}.html"
@@ -199,7 +211,14 @@ if [ -z "$RESUME" ] && [ "${SOP_FORCE_FALLBACK:-0}" = "1" ] && [ -n "$FALLBACK" 
 else
   CANDIDATES="${MODEL:-__default__} $FALLBACK"
 fi
-rc=1
+EVENT_ID="${STAMP}_$$"
+LOG="$SOP_HOME/logs/${ROLE}_${STAMP}.log"
+if [ $PROBE -eq 0 ]; then
+  python3 -I "$HERE/dispatch_log.py" start --id "$EVENT_ID" --role "$ROLE" --root "$ROOT" --brief "$BRIEF" --title "$TASK_TITLE" \
+    --adapter "$ADAPTER" --model "$MODEL" --pid $$ --turn "$TURN" --timeout "$TIMEOUT_MIN" --approved "$APPROVED" --lead "${LEAD_CLI:-}"
+  [ -z "$APPROVED" ] || handoff_note "用户同意再派：「${APPROVED}」"
+fi
+rc=1 STATUS=""
 for m in $CANDIDATES; do
   [ "$m" = "__default__" ] && m=""
   LOG="$SOP_HOME/logs/${ROLE}_${STAMP}_${m:-default}.log"
@@ -267,5 +286,13 @@ if [ "$ROLE" = designer ] && [ $PROBE -eq 0 ] && [ -f "$DIR/index.html" ]; then
   else
     python3 -I "$HERE/design_lint.py" "$DIR" --limit 5
   fi
+fi
+
+if [ $PROBE -eq 0 ]; then
+  case "$rc" in
+    0) case "$STATUS" in 受阻|[Bb]locked) RESULT=blocked ;; 部分完成|[Pp]artial) RESULT=partial ;; *) RESULT=ok ;; esac ;;
+    3) RESULT=overstep ;; 4) RESULT=empty ;; 75) RESULT=quota ;; 124) RESULT=timeout ;; *) RESULT=failed ;;
+  esac
+  python3 -I "$HERE/dispatch_log.py" end --id "$EVENT_ID" --rc "$rc" --result "$RESULT" --model "$m" --log "$LOG"
 fi
 exit $rc

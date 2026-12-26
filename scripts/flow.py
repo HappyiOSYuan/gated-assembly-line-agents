@@ -2,7 +2,8 @@
 """
 现在做到哪了：各项目的主控会话里，哪些派活 / 后台任务还在跑、跑了多久、按以往大概还要多久、刚做完什么。
 
-只读 Claude Code 的会话日志（~/.claude/projects），不调大模型，不改任何文件，不用主控记账。
+只读两处：Claude Code 的会话日志（~/.claude/projects），和 run_role.sh 自己写的派发记录（$SOP_HOME/events.jsonl，
+主控不是 Claude Code 时靠它；只看得到走脚本的派发，看不到主控自己在做什么）。不调大模型，不改任何文件，不用主控记账。
 在另一个终端标签里开着看，不用打断主控：
 
   python3 -I flow.py                     # 最近 12 小时有动静的所有项目
@@ -24,6 +25,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dispatch_log  # noqa: E402
 from dispatch_roles import BACKGROUND, TASK_ID, agent_role  # noqa: E402
 
 BASE = os.path.expanduser("~/.claude/projects")
@@ -34,6 +36,7 @@ CHECK = re.compile(
     r"|\b(?:vue-tsc|vitest|pytest|xcodebuild)\b|\bcargo (?:build|test|clippy|check)|\bswift (?:build|test)|\bgh (?:pr checks|run watch)"
     r"|review_diff\.py|design_lint\.py|gf_(?:build_summary|sim_verify|logic_test|uitest|design_lint)")
 HEREDOC = re.compile(r"<<-?\s*([\"']?)(\w+)\1[^\n]*\n.*?(?:\n\s*\2(?=\s|$)|\Z)", re.S)   # 写文件的正文不是命令
+ENDED = {"blocked": "受阻", "timeout": "超时", "quota": "额度用完", "empty": "没有产出", "overstep": "越权提交"}
 ROLE = {"coder": "编码", "designer": "设计", "bg": "后台"}
 
 
@@ -205,6 +208,40 @@ class Session:
         return os.path.getmtime(p) if j["task"] and os.path.exists(p) else self.last
 
 
+class Recorded:
+    """派发记录拼成的会话（主控不是 Claude Code，或它的日志已经不在）。字段和 Session 一样，给 show 用。"""
+    working, asking, user, user_at = False, "", "", 0
+    checked = float("inf")    # 看不到主控跑没跑检查，不提醒
+
+    def __init__(self, lead, sid, events):
+        self.lead, self.path, self.cwd, self.jobs = lead, (sid or lead) + ".events", events[0]["root"], {}
+        for e in events:
+            limit = (e.get("timeout") or 240) * 60 + 600
+            gone = not e["end"] and (time.time() - e["t"] > limit or not dispatch_log.pid_alive(e.get("pid")))
+            self.jobs[e["id"]] = dict(
+                role=e["role"], title=os.path.basename(e.get("brief") or "") or e.get("title") or "?", start=e["t"],
+                end=e["end"] or (e["t"] if gone else 0), stopped=False, failed=gone or e["result"] not in ("", "ok", "partial"),
+                gone=gone, async_=True, resumed=(e.get("turn") or 1) > 1, task="", via="Bash", result=e["result"])
+        self.last = max(max(j["start"], j["end"]) for j in self.jobs.values())
+
+    def alive(self, j):
+        return time.time()    # 进程还在就算有动静；执行角色的日志多半跑完才写
+
+
+def recorded(a):
+    """-> {项目目录名: [Recorded]}；Claude Code 日志里已经有的派发不重复算。"""
+    by = {}
+    for e in dispatch_log.read(time.time() - a.history * 86400):
+        slug = re.sub(r"[^A-Za-z0-9]", "-", e["root"])
+        if e["lead"] == "claude" and e.get("session") and glob.glob(os.path.join(BASE, "*", e["session"] + ".jsonl")):
+            continue
+        by.setdefault((slug, e["lead"], e.get("session") or ""), []).append(e)
+    out = {}
+    for (slug, lead, sid), es in by.items():
+        out.setdefault(os.path.join(BASE, slug), []).append(Recorded(lead, sid, es))
+    return out
+
+
 def quant(xs, q):
     xs = sorted(xs)
     return xs[min(len(xs) - 1, int(q * len(xs)))]
@@ -243,6 +280,10 @@ def load(a, all_history=False):
         ss = [cached(f, a) for f in files if now - os.path.getmtime(f) < a.history * 86400]
         if ss:
             groups[d] = ss
+    for d, ss in recorded(a).items():
+        if a.project and not any(p.lower() in os.path.basename(d).lower() for p in a.project):
+            continue
+        groups[d] = groups.get(d, []) + ss
     return groups
 
 
@@ -265,21 +306,27 @@ def show(a, now=None):
     for d, ss in load(a).items():
         past = {r: [x for _, x in sorted(durations(ss, r))[-RECENT:]] for r in ("coder", "designer")}
         for s in ss:
-            if now - s.last > a.hours * 3600 or not s.user or re.search(r"/(?:private/)?(?:tmp|var/folders)/", s.cwd):
+            lead = getattr(s, "lead", "")
+            if now - s.last > a.hours * 3600 and not (lead and any(not j["end"] for j in s.jobs.values())):
                 continue
-            name = os.path.basename(s.cwd) or os.path.basename(d)
+            if not (s.user or lead) or re.search(r"/(?:private/)?(?:tmp|var/folders)/", s.cwd):
+                continue
+            name = (os.path.basename(s.cwd) or os.path.basename(d)) + (f" · 主控 {lead}" if lead else "")
             run = [j for j in s.jobs.values() if not j["end"] and (j["async_"] or now - s.last < 900)
                    and (j["role"] != "bg" or now - j["start"] > 30)]
             fin = [j for j in s.jobs.values() if j["end"] and j["role"] != "bg" and (j["end"] > s.user_at or now - j["end"] < 3600)]
             said = s.user[:60] + ("…" if len(s.user) > 60 else "")
             stale = s.working and not s.asking and now - s.last > a.quiet * 60   # 没收尾又很久没动静：关掉了，或在等批准
             active = s.working and not stale
+            if lead and not run and not fin:
+                continue
             if not run and not active and (not fin or now - s.last > 7200):
                 idle.append((s.last, f"  {name}（{os.path.basename(s.path)[:4]}）· {mins(now - s.last)}前"
-                             + (" · 上一轮没收尾，可能断了或在等你批准" if stale else "") + f" · 你最后说：{said}"))
+                             + (" · 上一轮没收尾，可能断了或在等你批准" if stale else "") + (f" · 你最后说：{said}" if said else "")))
                 continue
-            out = [f"■ {name}（{os.path.basename(s.path)[:4]}）· 最后动静 {mins(now - s.last)}前",
-                   f"  你最后说（{clock(s.user_at, now)}）：{said}"]
+            out = [f"■ {name}（{os.path.basename(s.path)[:4]}）· 最后动静 {mins(now - s.last)}前"]
+            if said:
+                out.append(f"  你最后说（{clock(s.user_at, now)}）：{said}")
             for j in sorted(run, key=lambda j: j["start"]):
                 used, quiet = now - j["start"], now - s.alive(j)
                 note = "" if j["role"] == "bg" else left(past[j["role"]], used)
@@ -288,10 +335,10 @@ def show(a, now=None):
                 out.append(f"  ▶ 在跑 [{ROLE[j['role']]}] {j['title'][:60]} · 已 {mins(used)}" + (f" · {note}" if note else ""))
             for j in sorted(fin, key=lambda j: j["end"])[-5:]:
                 ok = j["stopped"] or j["failed"] or s.checked > j["end"] or (j["role"] == "designer" and j["via"] == "Bash")
-                out.append(f"  {'✗' if j['stopped'] or j['failed'] else '✓'} {'停掉' if j['stopped'] else '失败' if j['failed'] else '做完'} [{ROLE[j['role']]}] {j['title'][:60]} · {clock(j['end'], now)}，"
+                out.append(f"  {'✗' if j['stopped'] or j['failed'] else '✓'} {'停掉' if j['stopped'] else ENDED.get(j.get('result'), '断了' if j.get('gone') else '失败') if j['failed'] else '做完'} [{ROLE[j['role']]}] {j['title'][:60]} · {clock(j['end'], now)}，"
                            f"用了 {mins(j['end'] - j['start'])}{'' if ok else ' · 之后没看到检查'}")
             if not run:
-                out.append("  没有在跑的任务" + ("，在等你回答它的提问" if s.asking else "，主控正在忙" if active
+                out.append("  没有在跑的任务" if lead else "  没有在跑的任务" + ("，在等你回答它的提问" if s.asking else "，主控正在忙" if active
                                         else "，上一轮没收尾，可能断了或在等你批准" if stale else "，在等你回话或已经结束"))
             busy.append((bool(run), s.last, "\n".join(out)))
     parts = [x[2] for x in sorted(busy, reverse=True)]

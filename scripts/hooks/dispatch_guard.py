@@ -8,6 +8,8 @@
      git 项目靠分支 / PR 隔离，不查 scope（--scope on 可强制打开）。
   2. 熔断：同一会话里同一份任务书第 3 次派发 → 停下问用户（ask），用户点同意才放行。
      先按 SKILL.md「熔断止损」攻击前提，再换任务书或请用户拍板。
+     run_role.sh 自己会数脚本派发的次数并拒绝第 3 次（dispatch_log.py，换主控也生效），这里不重复拦；
+     但命令带 --approved "<用户原话>" 时，这里让用户亲自确认那句话，主控不能替用户编。
 
 只认「在命令位置调用」的派发脚本（行首或 ; && || | ( 之后），grep / sed / cat 脚本文件不算。
 默认认 `run_role.sh coder`；项目自己的派发脚本用 --coder-re 补上脚本名正则。
@@ -162,11 +164,13 @@ def main():
             return
         start, _end, who = hit
         brief = brief_of(cmd, start, cwd)
+        by_script = bool(re.search(DEFAULT_CODER, who))
+        quote = re.search(r"\s--approved[=\s]+(\"[^\"]*\"|'[^']*'|\S+)", re.split(r"[\n]", cmd[start:], maxsplit=1)[0]) if by_script else None
     elif tool in ("Agent", "Task"):
         role, brief = agent_role(ti, cwd)
         if role != "coder":
             return
-        cmd, start = "", 0
+        cmd, start, by_script, quote = "", 0, False, None
         who = "子代理「%s」" % (ti.get("description") or "?")
         brief = brief or None
     else:
@@ -186,16 +190,21 @@ def main():
                 f"先跑 scope start <任务>（快照目录 {opt.scope_dir}），再派发；结束后 scope end <任务>。"
                 "每次派编码都要新拍一次快照。"))
 
-    entry = {"t": now, "brief": brief}
+    entry = {"t": now, "brief": brief, "script": by_script}
     if scoped_inline:
         # An inline `scope start` writes its snapshot after this hook runs; mark that task's
         # snapshot as used so it does not also clear the next dispatch.
         m = re.search(opt.scope_re + r"\s+['\"]?([^\s'\";&|]+)", cmd[:start])
         if m:
             consumed[m.group(1)] = {"since": now}
+    if quote and not opt.no_breaker:
+        state["dispatches"].append(entry)
+        save_state(path, state)
+        decide("ask", f"[dispatch_guard] 熔断后再派。主控说你同意了，原话是 {quote.group(1)}。是你说的、也确实要再派，就点同意。")
     if brief and not opt.no_breaker:
-        n = sum(1 for d in state["dispatches"] if d.get("brief") == brief)
-        if n >= opt.max_dispatch:
+        same = [d for d in state["dispatches"] if d.get("brief") == brief]
+        n = len(same)
+        if n >= opt.max_dispatch and not (by_script and all(d.get("script") for d in same)):
             state["dispatches"].append(entry)
             save_state(path, state)
             decide("ask", (
