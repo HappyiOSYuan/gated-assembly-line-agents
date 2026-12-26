@@ -4,6 +4,11 @@
 
 ## English
 
+### 2026-12-25
+- **Small fixes resume the same session** (⑥): `run_role.sh coder|designer --resume <previous log> -f <fix-notes.md>`. Each run stores its session ID, model and brief in a `.session` file beside the log, and `--resume` accepts only that file: cursor-agent silently opens an empty session when given an unknown ID. A resumed run keeps the previous model and refuses a different role, adapter or folder. It still counts as a round of the original brief in `dispatch_guard.py` and `gate_report.py`. Works with cursor-agent, agy and claude; codex and aider start fresh sessions as before.
+- **Brief template**: new "authorized" section (what the user has already agreed to, so the executor doesn't stop halfway) and a verification budget (each check passes once after the last edit; after a fix, rerun only what failed or was affected).
+- Source: the lead-engineer role in BytePioneer-AI/codex-host. Not measured yet: whether resuming really saves tokens or rounds. Check it at the next review.
+
 ### 2026-12-22 (2)
 - **Renamed to `gated-assembly-line-agents`** (was `lead-coder-designer`): repo, skill name, default folder, docs and charts, README animation. The three roles, `run_role.sh` and the `SOP_*` variables are unchanged. Old repo links redirect; old GitHub Pages links do not.
 - If you already use it: rename the skill folder, run `git remote set-url origin https://github.com/HappyiOSYuan/gated-assembly-line-agents.git`, and if you use the default `SOP_HOME`, move `~/.cache/lead-coder-designer` to `~/.cache/gated-assembly-line-agents` (briefs, logs and handover live there).
@@ -122,6 +127,11 @@
 ---
 
 ## 中文
+
+### 2026-12-25
+- **小返工续接原会话**（⑥）：`run_role.sh coder|designer --resume <上次日志> -f <返工说明.md>`。每次运行把会话 ID、模型、任务书记在日志旁的 `.session` 文件，`--resume` 只认这个文件，因为 cursor-agent 遇到不存在的 ID 不报错，会悄悄开空会话。续接沿用上次的模型；角色、适配器或目录对不上就拒绝。`dispatch_guard.py` 和 `gate_report.py` 仍把它算成原任务书的一轮。支持 cursor-agent、agy、claude；codex 和 aider 照旧每次开新会话。
+- **任务书模板**：新增「已授权」（用户已经同意的操作，免得执行角色做到一半停下）和验证预算（最后一次修改后各通过一次就算完成，修复后只重跑失败的和受影响的）。
+- 来源：BytePioneer-AI/codex-host 的总控工程师角色。还没测量：续接是否真的省 token、少返工，下次复查时看。
 
 ### 2026-12-22 (2)
 - **改名为 `gated-assembly-line-agents`**（原名 `lead-coder-designer`）：仓库、skill 名、默认目录、文档、流程图和 README 动图都改了。三个角色、`run_role.sh` 和 `SOP_*` 变量不变。旧仓库链接会自动跳转，旧的 GitHub Pages 网址不会。

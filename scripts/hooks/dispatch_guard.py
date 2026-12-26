@@ -11,7 +11,8 @@
 
 只认「在命令位置调用」的派发脚本（行首或 ; && || | ( 之后），grep / sed / cat 脚本文件不算。
 默认认 `run_role.sh coder`；项目自己的派发脚本用 --coder-re 补上脚本名正则。
-任务书路径取派发命令里的 `-f <路径>`；路径里有 $变量 时没法确定是哪份，不计入熔断。
+任务书路径取派发命令里的 `-f <路径>`；续接（--resume <日志>）算最初那份任务书，返工说明换文件名也照样计数；
+路径里有 $变量 时没法确定是哪份，不计入熔断。
 子代理派发（Agent / Task）：角色和任务书按 scripts/dispatch_roles.py 认（prompt 里的 tasks/code-*.md，
 或 description 里的 coder / 编码）；只管编码角色，设计和只读子代理放行。
 hook 自己出错一律放行（exit 0），不因为 hook 坏了卡住工作。
@@ -40,7 +41,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dispatch_roles import agent_role, vcs_of  # noqa: E402
+from dispatch_roles import agent_role, resumed_brief, vcs_of  # noqa: E402
 
 SOP_HOME = os.environ.get("SOP_HOME", os.path.expanduser("~/.cache/gated-assembly-line-agents"))
 CMD_POS = r"(?:^|[;&|(\n])\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:(?:bash|sh|zsh|env|exec|nohup|time)\s+)*"
@@ -73,8 +74,13 @@ def find_dispatch(cmd, coder_res):
 
 
 def brief_of(cmd, start, cwd):
+    log = path_arg("--resume", cmd, start, cwd)
+    return (log and resumed_brief(log)) or path_arg("-f", cmd, start, cwd)
+
+
+def path_arg(flag, cmd, start, cwd):
     seg = re.split(r"[;&|\n]", cmd[start:], maxsplit=1)[0]
-    m = re.search(r"(?:^|\s)-f\s+(\"[^\"]+\"|'[^']+'|\S+)", seg)
+    m = re.search(r"(?:^|\s)" + flag + r"\s+(\"[^\"]+\"|'[^']+'|\S+)", seg)
     if not m:
         return None
     p = m.group(1).strip("\"'")
