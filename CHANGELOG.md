@@ -4,6 +4,12 @@
 
 ## English
 
+### 2026-12-26
+- From the first real run of the workflow led by agy + Neon (one small OpenSvn requirement, standard lane, no visual change): brief, dispatches, diff review, build, full UI tests and stopping for the user were all done by the lead. The heavy lane with its direction gate is still untested with agy.
+- **A missing executor CLI is caught before dispatch**: exit 6 with a hint, not recorded and not counted by the circuit breaker. agy runs commands in a sandbox where `claude` was not found; that failed run used up one of the two dispatches. Adapters declare `ADAPTER_CLI`.
+- **Git worktrees use the main checkout's `.sop/config.sh`** when they have none of their own.
+- Fixed: `takeover_lead.sh` stopped with `ROOT: unbound variable` on macOS's bash 3.2. The `--start` prompt now asks the lead to dispatch outside the sandbox from the start and to write a handoff line at each step.
+
 ### 2026-12-25 (4)
 - **The lead is no longer tied to Claude Code (step 1: portable core)**: the circuit breaker and the svn scope check moved from the Claude hook into `run_role.sh` (`scripts/dispatch_log.py`). The 3rd dispatch of the same coder brief within 7 days is refused with exit 5; after the user agrees, re-run with `--approved "<the user's own words>"`, which is written to the handoff file. Runs that hit a quota, produced nothing or were blocked don't count. No new gates.
 - **When upgrading**: projects that never installed the hook now get both gates on `run_role.sh coder`. Tune with `MAX_DISPATCH`, `SCOPE_CHECK`, `SCOPE_DIR` in the config. If the check itself fails, the dispatch goes ahead.
@@ -151,6 +157,12 @@
 ---
 
 ## 中文
+
+### 2026-12-26
+- 来自第一次由 agy + Neon 当主控的真实任务（OpenSvn 一个小需求，标准道，不改视觉）：任务书、派发、审 diff、构建、全套界面测试、停下等用户，主控都做到了。走方向门的重装道，agy 还没试过。
+- **派发前先查执行角色的 CLI 在不在**：找不到就不派，退出码 6 并给提示，不记录、不占熔断次数。agy 在沙箱里跑命令，找不到 `claude`，那次失败白占了一次派发。适配器用 `ADAPTER_CLI` 声明命令名。
+- **git worktree 里没有 `.sop/config.sh` 时，用主工作区的那份**。
+- 修复：`takeover_lead.sh` 在 macOS 的 bash 3.2 下报 `ROOT: unbound variable` 起不来。`--start` 的开场白补了两条：派发一开始就申请出沙箱；每一步在交接文件写一行。
 
 ### 2026-12-25 (4)
 - **主控不再限定 Claude Code（第 1 步：通用核心）**：熔断和 svn 的 scope 检查从 Claude 的 hook 搬进 `run_role.sh`（`scripts/dispatch_log.py`）。同一份编码任务书 7 天内第 3 次派发会被拒绝，退出码 5；用户同意后用 `--approved "<用户原话>"` 再派，原话记进交接文件。额度用完、没有产出、受阻不算次数。没加新关卡。

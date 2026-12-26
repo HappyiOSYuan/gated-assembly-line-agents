@@ -10,7 +10,7 @@
 #   run_role.sh --probe coder|designer        # 让角色只回复 OK，确认 CLI 和模型可用
 #
 # 行为：
-#   - 读取 config.sh（$SOP_CONFIG → <项目根>/.sop/config.sh → skill 目录 config.sh）
+#   - 读取 config.sh（$SOP_CONFIG → <项目根>/.sop/config.sh → worktree 的主工作区 .sop/config.sh → skill 目录 config.sh）
 #   - 依次尝试 主模型 → 备用模型：日志里出现适配器声明的额度报错就换下一个
 #   - 设计角色：在设计目录里运行，项目根作为可读目录；已有 index.html / handoff.md 先备份成 _rN；
 #     结束后自动跑 design_lint.py
@@ -28,6 +28,7 @@
 #   - 派发前两道关（dispatch_log.py，换哪个主控都生效）：同一份编码任务书 7 天内第 3 次派发、
 #     svn 里没有新的 scope start 快照 → 不派，退出码 5。config 里 MAX_DISPATCH / SCOPE_CHECK / SCOPE_DIR 可调
 #   - 每次派发的开始和结束记进 $SOP_HOME/events.jsonl，flow.py / gate_report.py 读它
+#   - 派发前先查执行角色的 CLI 找不找得到：找不到就不派，退出码 6，不算一次派发（多半是主控在沙箱里跑）
 #   - 空产出：退出码 0 但没有任何正文（例如 agy 被拒读文件后什么都没说）算失败，退出码 4
 # 启动建议：用主控代理自己的「后台任务」功能运行本脚本（终端可见、完成会通知），
 #          不要用 ( cmd & ) / nohup 脱离启动。
@@ -50,9 +51,16 @@ project_root() {  # 取最内层的工作区（git 仓库可能包着 svn 检出
 }
 ROOT="$(project_root)"
 
+# 独立 worktree 里通常没有 .sop/（被 git 忽略）：退回主工作区的配置
+main_config() {
+  local common
+  common="$(cd "$ROOT" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+  case "$common" in */.git) echo "${common%/.git}/.sop/config.sh" ;; esac
+}
+
 load_config() {
   local c
-  for c in "${SOP_CONFIG:-}" "$ROOT/.sop/config.sh" "$SKILL_DIR/config.sh"; do
+  for c in "${SOP_CONFIG:-}" "$ROOT/.sop/config.sh" "$(main_config)" "$SKILL_DIR/config.sh"; do
     if [ -n "$c" ] && [ -f "$c" ]; then
       # shellcheck disable=SC1090
       . "$c"; echo "config: $c" >&2; return 0
@@ -62,7 +70,7 @@ load_config() {
   exit 2
 }
 
-usage() { sed -n 2,32p "$0" >&2; exit 2; }
+usage() { sed -n 2,33p "$0" >&2; exit 2; }
 
 PROBE=0
 if [ "${1:-}" = "--probe" ]; then PROBE=1; shift; fi
@@ -131,6 +139,13 @@ if [ -n "$RESUME" ]; then
   [ "$(session_get adapter)" = "$ADAPTER" ] || { echo "不能续接：上次用的是 $(session_get adapter)，现在配置是 $ADAPTER" >&2; exit 2; }
   [ "$(session_get workdir)" = "$WORKDIR" ] || { echo "不能续接：上次的目录是 $(session_get workdir)，这次是 $WORKDIR" >&2; exit 2; }
   MODEL="$(session_get model)"; FALLBACK=""
+fi
+
+if [ -n "${ADAPTER_CLI:-}" ] && ! command -v "$ADAPTER_CLI" >/dev/null 2>&1; then
+  echo "[没有派发] 找不到命令 ${ADAPTER_CLI}，不算一次派发。" >&2
+  echo "主控在沙箱里跑命令时常见：申请在沙箱外运行（agy 是 BypassSandbox），再跑同一条命令。沙箱外也找不到，就是没装或不在 PATH 里。" >&2
+  echo "当前 PATH：$PATH" >&2
+  exit 6
 fi
 
 if [ $PROBE -eq 1 ]; then

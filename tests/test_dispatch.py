@@ -94,6 +94,35 @@ class Case(unittest.TestCase):
     def test_failed_run_counts(self):
         self.assertEqual([self.code(fake="fail"), self.code(fake="fail"), self.code()], [9, 9, 5])
 
+    def test_missing_cli_is_not_a_dispatch(self):
+        for _ in range(3):   # 沙箱里 PATH 不全：不派、说清楚、不占熔断次数
+            r = self.role("coder", "-f", self.brief, PATH="/usr/bin:/bin")
+            self.assertEqual(r.returncode, 6, r.stderr)
+            self.assertIn("找不到命令 codex", r.stderr)
+        self.assertEqual(self.events(), [])
+        self.assertEqual([self.code(), self.code(), self.code()], [0, 0, 5])
+
+    def test_worktree_uses_main_config(self):
+        env = dict(self.env, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+        wt = os.path.join(self.d, "wt")
+        subprocess.run(["git", "-C", self.root, "commit", "-q", "--allow-empty", "-m", "i"], check=True, env=env)
+        subprocess.run(["git", "-C", self.root, "worktree", "add", "-q", wt], check=True, env=env, capture_output=True)
+        os.makedirs(os.path.join(self.root, ".sop"))
+        shutil.copy(self.cfg, os.path.join(self.root, ".sop", "config.sh"))
+        r = self.role("coder", "-f", self.brief, cwd=wt, SOP_CONFIG="")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("config: " + os.path.join(self.root, ".sop", "config.sh"), r.stderr)
+
+    def test_takeover_start_opens_lead(self):
+        with open(os.path.join(self.d, "bin", "agy"), "w") as f:
+            f.write('#!/bin/bash\nprintf "%s\\n" "$@"\n')
+        os.chmod(os.path.join(self.d, "bin", "agy"), 0o755)
+        for args in (["--start"], []):
+            r = subprocess.run(["/bin/bash", os.path.join(S, "takeover_lead.sh"), *args], cwd=self.root, text=True, capture_output=True, env=self.env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(self.root + "）", r.stdout)
+            self.assertIn("leader-handoff.md 末尾追加一行", r.stdout)
+
     def test_others_not_blocked(self):
         for _ in range(2):
             self.code()
