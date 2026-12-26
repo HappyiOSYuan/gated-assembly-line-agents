@@ -70,7 +70,8 @@ CANON_FINDERS = ["脚本", "审diff", "编译"]
 ACCEPT_ROW = re.compile(r"(?:轮次|rounds)\s*(\d+|\?)\s*[·・|,，]\s*(?:发现者|found by)\s*(.+)$", re.I)
 DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 RUN_EVENTS = [("受阻", re.compile(r"\[run_role\].*受阻")), ("部分完成", re.compile(r"\[run_role\].*部分完成")),
-              ("超时", re.compile(r"\[run_role\].*timeout")), ("越权提交", re.compile(r"\[run_role\].*越权"))]
+              ("超时", re.compile(r"\[run_role\].*timeout")), ("没有产出", re.compile(r"\[run_role\].*没有产出")),
+              ("越权提交", re.compile(r"\[run_role\].*越权"))]
 
 
 def sop_home():
@@ -116,7 +117,7 @@ def cmd_stats(a):
         if events["受阻"]:
             print("  受阻 = 任务书和代码对不上：多了就说明该给任务书加一道独立检查（派发前用干净上下文挑错）")
         if events["越权提交"]:
-            print("  越权提交：查是不是执行角色干的（用户自己同时提交也会触发），是就在 CLI 层补 deny")
+            print("  越权提交：在 CLI 层补 deny（2026-12-25 以前的 git 记录可能是主控自己提交造成的误报，先核对）")
         print()
     if not rows:
         print(f"没找到验收行（{path}）。验收时补「· 验收 · 轮次 N · 发现者 …」，攒 1–2 周再跑。")

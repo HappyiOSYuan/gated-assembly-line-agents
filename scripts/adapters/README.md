@@ -4,6 +4,7 @@
 
 ```bash
 ADAPTER_QUOTA_RE='额度用完时日志里会出现的文字（扩展正则，不区分大小写）'
+ADAPTER_EMPTY_RE='可选：退出码是 0、其实什么都没产出时日志里的那句话（扩展正则）；日志全空不用配，会自动算失败'
 
 adapter_run() {  # <model> <workdir> <extra_dir> <prompt>
   # model     空 = 用 CLI 默认模型

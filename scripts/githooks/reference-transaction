@@ -1,0 +1,9 @@
+#!/bin/sh
+# 只记录，不拦截。run_role.sh 用环境变量给执行角色挂上；在本仓库动了分支（提交、切换、重置）就记一行。
+# 执行角色在别处建的临时仓库不算；stash、tag、拉取（refs/remotes）不算。
+[ "$1" = committed ] && [ -n "$SOP_GIT_TRACE" ] || exit 0
+[ "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" = "$SOP_GIT_COMMON" ] || exit 0
+while read -r old new ref; do
+  case "$ref" in HEAD|refs/heads/*) [ "$old" = "$new" ] || echo "动了 $ref → $new" >> "$SOP_GIT_TRACE" ;; esac
+done
+exit 0

@@ -4,6 +4,13 @@
 
 ## English
 
+### 2026-12-25 (2)
+- **New checks are tested on both sides** (`templates/rule-enforcers.md`): a new lint, hook or alarm must fire on a real past mistake and must also let a legitimate action from real work through.
+- **The "executor committed or pushed" alarm no longer blames the executor for the lead's git actions**: it had fired 3 times, all 3 on the lead's own pull, branch switch or merge while the designer ran in the background. The executor's process now carries recording git hooks (`scripts/githooks/`, passed by environment variable; the repo config is untouched), so only its own commits, branch moves and pushes exit 3. Other changes print a note. svn still compares `svnversion`.
+- **A run with no output is a failure** (exit 4, logged to the handoff, counted by `gate_report.py stats`): agy exits 0 after a denied file read without saying anything.
+- Tested with a fake executor (16 cases) and real runs: cursor-agent's branch change was caught, an agy run passed. Not confirmed: whether claude passes the variable to its commands (it refused the test commands). If a CLI drops it, you get the note instead of exit 3.
+- Source: rebelytics/one-skill-to-rule-them-all (task-observer).
+
 ### 2026-12-25
 - **Small fixes resume the same session** (⑥): `run_role.sh coder|designer --resume <previous log> -f <fix-notes.md>`. Each run stores its session ID, model and brief in a `.session` file beside the log, and `--resume` accepts only that file: cursor-agent silently opens an empty session when given an unknown ID. A resumed run keeps the previous model and refuses a different role, adapter or folder. It still counts as a round of the original brief in `dispatch_guard.py` and `gate_report.py`. Works with cursor-agent, agy and claude; codex and aider start fresh sessions as before.
 - **Brief template**: new "authorized" section (what the user has already agreed to, so the executor doesn't stop halfway) and a verification budget (each check passes once after the last edit; after a fix, rerun only what failed or was affected).
@@ -128,6 +135,13 @@
 ---
 
 ## 中文
+
+### 2026-12-25 (2)
+- **新检查要测两面**（`templates/rule-enforcers.md`）：新的 lint、hook 或报警，既要在真实犯过的错上报出来，也要放行一条真实工作里的正常操作。
+- **「越权提交」报警不再冤枉执行角色**：它响过 3 次，3 次都是设计稿在后台跑时主控自己在拉取、切分支、合并。现在执行角色的进程带着记录用的 git hook（`scripts/githooks/`，用环境变量传，不改仓库配置），只有它自己提交、动分支、推送才退出码 3；别的变化只提示一句。svn 仍靠比对 `svnversion`。
+- **没有产出算失败**（退出码 4，记进交接，`gate_report.py stats` 会统计）：agy 被拒读文件后什么都没说，也退出 0。
+- 测试：假执行角色 16 种情况；真实运行里 cursor-agent 动分支被抓到，agy 正常通过。没确认的：claude 会不会把变量传给它跑的命令（测试命令被它自己拒了）；哪个 CLI 不传，就只会看到提示，不会退出码 3。
+- 来源：rebelytics/one-skill-to-rule-them-all（task-observer）。
 
 ### 2026-12-25
 - **小返工续接原会话**（⑥）：`run_role.sh coder|designer --resume <上次日志> -f <返工说明.md>`。每次运行把会话 ID、模型、任务书记在日志旁的 `.session` 文件，`--resume` 只认这个文件，因为 cursor-agent 遇到不存在的 ID 不报错，会悄悄开空会话。续接沿用上次的模型；角色、适配器或目录对不上就拒绝。`dispatch_guard.py` 和 `gate_report.py` 仍把它算成原任务书的一轮。支持 cursor-agent、agy、claude；codex 和 aider 照旧每次开新会话。
