@@ -4,6 +4,11 @@
 
 ## English
 
+### 2026-12-25 (3)
+- **Progress view** (`scripts/flow.py`): shows every project's running dispatches and background tasks, elapsed time, a rough time left based on that project's last 8 dispatches of the same role, and what just finished. Reads Claude Code session logs only; `--watch` refreshes every 10 seconds.
+- Why not a gate: the plan was a hook that stops the lead from handing over unchecked work. Replaying it over 210 finished coder rounds gave 12 alerts and no confirmed miss; the earlier "17% unchecked" came from counting a round as over when the user sent a message while the executor was still working. In the same sessions the user asked about progress or time left about 15 times.
+- Back-test: in the four main projects 75–90% of dispatches finished within the upper estimate (small samples for some roles). Task size varies a lot, so it is a rough guide.
+
 ### 2026-12-25 (2)
 - **New checks are tested on both sides** (`templates/rule-enforcers.md`): a new lint, hook or alarm must fire on a real past mistake and must also let a legitimate action from real work through.
 - **The "executor committed or pushed" alarm no longer blames the executor for the lead's git actions**: it had fired 3 times, all 3 on the lead's own pull, branch switch or merge while the designer ran in the background. The executor's process now carries recording git hooks (`scripts/githooks/`, passed by environment variable; the repo config is untouched), so only its own commits, branch moves and pushes exit 3. Other changes print a note. svn still compares `svnversion`.
@@ -135,6 +140,11 @@
 ---
 
 ## 中文
+
+### 2026-12-25 (3)
+- **进度查看**（`scripts/flow.py`）：显示各项目正在跑的派活和后台任务、跑了多久、按该项目同一角色最近 8 次估的剩余时间、刚做完什么。只读 Claude Code 会话日志；`--watch` 每 10 秒刷新。
+- 为什么不做成拦截：原计划是加一个 hook，不许主控把没检查过的活交给用户。拿 210 轮做完的编码回放，只会提醒 12 次，没有一次能确认是真漏；之前统计的「17% 没检查」，是因为执行角色还在干活时用户发了消息，就被算成一轮结束。同一批会话里，用户大约问了 15 次进度和还要多久。
+- 回测：四个主要项目里，75%–90% 的派活在估的上限内做完（部分角色样本少）。任务大小差别大，只当参考。
 
 ### 2026-12-25 (2)
 - **新检查要测两面**（`templates/rule-enforcers.md`）：新的 lint、hook 或报警，既要在真实犯过的错上报出来，也要放行一条真实工作里的正常操作。

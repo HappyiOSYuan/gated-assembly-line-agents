@@ -164,6 +164,7 @@ Cost: in mode B the reviewer is the author and is likely to miss its own mistake
 | `scripts/hooks/dispatch_guard.py` | Claude Code PreToolUse hook on script and sub-agent dispatches: in svn, denies a coder dispatch without a fresh `scope start`; asks the user before the 3rd dispatch of the same brief in a session |
 | `scripts/dispatch_roles.py` | Shared helper: tells coder / designer sub-agent dispatches apart and whether a folder is git or svn |
 | `scripts/takeover_lead.sh` | Launch a backup lead CLI with `leader-handoff.md` when the primary lead runs out of quota |
+| `scripts/flow.py` | Progress view for the user (reads session logs only, nothing for the lead to record): which dispatches / background tasks are running, for how long, a rough time left, what just finished; keep `--watch` open in another terminal tab |
 | `scripts/handoff_rotate.py` | Keep only the last N days (default 7) in the handoff file and archive the rest; run before taking over as lead |
 | `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, spec review, self-test checklist, module doc, rule ↔ enforcer table |
 | `references/` | Direction gate, design review rubric, review checklist, worst-case UI stress test, runtime verification, memory & handover, token saving, pitfalls, module doc |
