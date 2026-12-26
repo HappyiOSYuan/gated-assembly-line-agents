@@ -59,6 +59,7 @@ class Session:
         self.path, self.jobs, self.by_task = path, {}, {}
         self.cwd = self.user = ""
         self.user_at = self.last = self.checked = 0
+        self.working, self.asking = False, ""   # 这一轮还没收尾；停在向用户提问的工具上（记它的 id）
         self.script = re.compile(POS + r"(\S*(?:run_role\.sh\s+(?:--probe\s+)?(coder|designer)\b|(" + coder_re + r")|(" + designer_re + r"))\S*)([^;&|\n]*)")
         self.read()
 
@@ -83,6 +84,7 @@ class Session:
         self.last = max(self.last, t)
         self.cwd = self.cwd or d.get("cwd") or ""
         kind, c = d.get("type"), (d.get("message") or {}).get("content")
+        self.turn(d, kind, c)
         if kind == "assistant":
             for b in c if isinstance(c, list) else []:
                 if b.get("type") == "tool_use":
@@ -101,6 +103,27 @@ class Session:
                 self.result(b, t)
         if not d.get("isMeta"):
             self.said(texts(c), t)
+
+    def turn(self, d, kind, c):
+        """主控这一轮是还在干，还是已经收尾：看日志里的收尾标志，不看多久没动静。"""
+        blocks = [b for b in c if isinstance(b, dict)] if isinstance(c, list) else []
+        if kind == "assistant":
+            uses = [b for b in blocks if b.get("type") == "tool_use"]
+            self.working = bool(uses) or (d["message"].get("stop_reason") in (None, "tool_use") and not d.get("isApiErrorMessage"))
+            for b in uses:
+                if b.get("name") in ("AskUserQuestion", "ExitPlanMode"):
+                    self.asking = b.get("id")
+        elif kind == "system" and d.get("subtype") == "turn_duration":
+            self.working, self.asking = False, ""
+        elif kind == "user" and not d.get("isCompactSummary"):
+            done = [b.get("tool_use_id") for b in blocks if b.get("type") == "tool_result"]
+            text = texts(c).lstrip()
+            if self.asking in done or not done:
+                self.asking = ""
+            if text.startswith("[Request interrupted"):
+                self.working = False
+            elif done or not re.match(r"<(?:command-|local-command|bash-)|Caveat:", text):   # /clear 这类本地命令不算开工
+                self.working = True
 
     @staticmethod
     def notice_text(d):
@@ -251,8 +274,11 @@ def show(a, now=None):
                    and (j["role"] != "bg" or now - j["start"] > 30)]
             fin = [j for j in s.jobs.values() if j["end"] and j["role"] != "bg" and (j["end"] > s.user_at or now - j["end"] < 3600)]
             said = s.user[:60] + ("…" if len(s.user) > 60 else "")
-            if not run and (not fin or now - s.last > 7200):
-                idle.append((s.last, f"  {name}（{os.path.basename(s.path)[:4]}）· {mins(now - s.last)}前 · 你最后说：{said}"))
+            stale = s.working and not s.asking and now - s.last > a.quiet * 60   # 没收尾又很久没动静：关掉了，或在等批准
+            active = s.working and not stale
+            if not run and not active and (not fin or now - s.last > 7200):
+                idle.append((s.last, f"  {name}（{os.path.basename(s.path)[:4]}）· {mins(now - s.last)}前"
+                             + (" · 上一轮没收尾，可能断了或在等你批准" if stale else "") + f" · 你最后说：{said}"))
                 continue
             out = [f"■ {name}（{os.path.basename(s.path)[:4]}）· 最后动静 {mins(now - s.last)}前",
                    f"  你最后说（{clock(s.user_at, now)}）：{said}"]
@@ -267,7 +293,8 @@ def show(a, now=None):
                 out.append(f"  {'✗' if j['stopped'] or j['failed'] else '✓'} {'停掉' if j['stopped'] else '失败' if j['failed'] else '做完'} [{ROLE[j['role']]}] {j['title'][:60]} · {clock(j['end'], now)}，"
                            f"用了 {mins(j['end'] - j['start'])}{'' if ok else ' · 之后没看到检查'}")
             if not run:
-                out.append("  没有在跑的任务" + ("，主控正在忙" if now - s.last < 60 else "，在等你回话或已经结束"))
+                out.append("  没有在跑的任务" + ("，在等你回答它的提问" if s.asking else "，主控正在忙" if active
+                                        else "，上一轮没收尾，可能断了或在等你批准" if stale else "，在等你回话或已经结束"))
             busy.append((bool(run), s.last, "\n".join(out)))
     parts = [x[2] for x in sorted(busy, reverse=True)]
     if idle:

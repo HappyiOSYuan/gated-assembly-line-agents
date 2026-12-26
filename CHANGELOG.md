@@ -6,6 +6,7 @@
 
 ### 2026-12-25 (3)
 - **Progress view** (`scripts/flow.py`): shows every project's running dispatches and background tasks, elapsed time, a rough time left based on that project's last 8 dispatches of the same role, and what just finished. Reads Claude Code session logs only; `--watch` refreshes every 10 seconds.
+- Busy or idle comes from the turn markers in the log, not from whether a dispatch exists or how recent the last activity was: a session working without dispatches is no longer listed as idle, and one waiting on a question to you says so. A turn left unfinished with no activity for 15 minutes (`--quiet`) is flagged as possibly dead or waiting for your approval.
 - Why not a gate: the plan was a hook that stops the lead from handing over unchecked work. Replaying it over 210 finished coder rounds gave 12 alerts and no confirmed miss; the earlier "17% unchecked" came from counting a round as over when the user sent a message while the executor was still working. In the same sessions the user asked about progress or time left about 15 times.
 - Back-test: in the four main projects 75–90% of dispatches finished within the upper estimate (small samples for some roles). Task size varies a lot, so it is a rough guide.
 
@@ -143,6 +144,7 @@
 
 ### 2026-12-25 (3)
 - **进度查看**（`scripts/flow.py`）：显示各项目正在跑的派活和后台任务、跑了多久、按该项目同一角色最近 8 次估的剩余时间、刚做完什么。只读 Claude Code 会话日志；`--watch` 每 10 秒刷新。
+- 忙还是闲，看日志里这一轮有没有收尾，不看有没有派活、多久没动静：没派活但正在干活的会话不再算空闲；停在向你提问的会话会写明在等你回答。一轮没收尾又超过 15 分钟（`--quiet`）没动静，提示可能断了或在等你批准。
 - 为什么不做成拦截：原计划是加一个 hook，不许主控把没检查过的活交给用户。拿 210 轮做完的编码回放，只会提醒 12 次，没有一次能确认是真漏；之前统计的「17% 没检查」，是因为执行角色还在干活时用户发了消息，就被算成一轮结束。同一批会话里，用户大约问了 15 次进度和还要多久。
 - 回测：四个主要项目里，75%–90% 的派活在估的上限内做完（部分角色样本少）。任务大小差别大，只当参考。
 
