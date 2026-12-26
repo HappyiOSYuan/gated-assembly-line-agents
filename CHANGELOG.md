@@ -4,6 +4,13 @@
 
 ## English
 
+### 2026-12-25 (3)
+- **Progress view** (`scripts/flow.py`): shows every project's running dispatches and background tasks, elapsed time, a rough time left based on that project's last 8 dispatches of the same role, and what just finished. Reads Claude Code session logs only; `--watch` refreshes every 10 seconds.
+- Busy or idle comes from the turn markers in the log, not from whether a dispatch exists or how recent the last activity was: a session working without dispatches is no longer listed as idle, and one waiting on a question to you says so. A turn left unfinished with no activity for 15 minutes (`--quiet`) is flagged as possibly dead or waiting for your approval.
+- Why not a gate: the plan was a hook that stops the lead from handing over unchecked work. Replaying it over 210 finished coder rounds gave 12 alerts and no confirmed miss; the earlier "17% unchecked" came from counting a round as over when the user sent a message while the executor was still working. In the same sessions the user asked about progress or time left about 15 times.
+- Back-test: in the four main projects 75–90% of dispatches finished within the upper estimate (small samples for some roles). Task size varies a lot, so it is a rough guide.
+- **`gate_report.py` round counting fixed**: background work is recognized from the tool's result, not the dispatch flag (newer subagents run in the background without it, and were counted as finished on launch); completion notices that carry only a task ID are matched; a user message counts as feedback only after the executor has finished and the lead has ended its turn; `--probe` is not a dispatch; test / typecheck / lint / `gh pr checks` count as checks. Recomputed over all local sessions, coder rounds handed over with no check at all drop from 113/340 (33%) to 24/334 (7%). Discard ratios from the old version. Not covered: rework sent to the same subagent with SendMessage after handover is not counted as a new round.
+
 ### 2026-12-25 (2)
 - **New checks are tested on both sides** (`templates/rule-enforcers.md`): a new lint, hook or alarm must fire on a real past mistake and must also let a legitimate action from real work through.
 - **The "executor committed or pushed" alarm no longer blames the executor for the lead's git actions**: it had fired 3 times, all 3 on the lead's own pull, branch switch or merge while the designer ran in the background. The executor's process now carries recording git hooks (`scripts/githooks/`, passed by environment variable; the repo config is untouched), so only its own commits, branch moves and pushes exit 3. Other changes print a note. svn still compares `svnversion`.
@@ -135,6 +142,13 @@
 ---
 
 ## 中文
+
+### 2026-12-25 (3)
+- **进度查看**（`scripts/flow.py`）：显示各项目正在跑的派活和后台任务、跑了多久、按该项目同一角色最近 8 次估的剩余时间、刚做完什么。只读 Claude Code 会话日志；`--watch` 每 10 秒刷新。
+- 忙还是闲，看日志里这一轮有没有收尾，不看有没有派活、多久没动静：没派活但正在干活的会话不再算空闲；停在向你提问的会话会写明在等你回答。一轮没收尾又超过 15 分钟（`--quiet`）没动静，提示可能断了或在等你批准。
+- 为什么不做成拦截：原计划是加一个 hook，不许主控把没检查过的活交给用户。拿 210 轮做完的编码回放，只会提醒 12 次，没有一次能确认是真漏；之前统计的「17% 没检查」，是因为执行角色还在干活时用户发了消息，就被算成一轮结束。同一批会话里，用户大约问了 15 次进度和还要多久。
+- 回测：四个主要项目里，75%–90% 的派活在估的上限内做完（部分角色样本少）。任务大小差别大，只当参考。
+- **`gate_report.py` 的轮次统计修正**：是不是后台任务改看工具返回，不看派发参数（新版子代理不写参数也在后台跑，旧版把它当成派出即完成）；只带任务号的完成通知也认；执行角色跑完、主控收了尾，用户下一条消息才算反馈；`--probe` 不算派活；test / typecheck / lint / `gh pr checks` 算检查。用本机全部历史会话重算：「交给用户前什么检查都没跑」的编码轮从 113/340（33%）降到 24/334（7%）。旧版算出的比例作废。还没覆盖：已经交给用户之后，用 SendMessage 让同一个子代理返工，不另算一轮。
 
 ### 2026-12-25 (2)
 - **新检查要测两面**（`templates/rule-enforcers.md`）：新的 lint、hook 或报警，既要在真实犯过的错上报出来，也要放行一条真实工作里的正常操作。

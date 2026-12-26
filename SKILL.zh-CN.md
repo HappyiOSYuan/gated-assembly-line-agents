@@ -164,6 +164,7 @@ description: 一个主控代理带两个执行代理（编码、设计）协作�
 | `scripts/dispatch_roles.py` | 共用：认子代理派发是编码还是设计、目录是 git 还是 svn |
 | `scripts/takeover_lead.sh` | 主控额度不足时启动备选主控并接入共用交接文件 `leader-handoff.md` |
 | `scripts/gate_report.py` | 无 LLM 关卡诊断：`stats` 汇总交接文件里的记录（旧验收行、受阻 / 超时），`runs` 跨会话统计每个检查脚本的运行 / 报出次数，`rounds` 从日志数轮次和打回，`session` 列出一次主控会话里跳过的关卡 / 漏网问题 / 熔断失效 |
+| `scripts/flow.py` | 给用户看的进度（只读会话日志，不用主控记账）：哪些派活 / 后台任务在跑、跑了多久、大概还要多久、刚做完什么；`--watch` 在另一个终端标签里一直开着 |
 | `scripts/handoff_rotate.py` | 交接文件只留最近 N 天（默认 7），旧记录归档；接手主控前跑一次 |
 | `templates/` | 任务书、设计任务书、方向（含设计思路）、方向确认、报告、需求审查、自测清单、模块文档、规则 ↔ 强制手段对照表 |
 | `references/` | 方向门、设计稿打分表、审查清单、最坏数据 UI 压测、运行验收、记忆与主控交接、省 token、踩坑、模块文档 |
