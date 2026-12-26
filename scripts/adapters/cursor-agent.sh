@@ -3,7 +3,7 @@
 # --force 放行所有命令（编码要编译，去不掉），但「明确 deny 的除外」：在项目 .cursor/cli.json 写
 #   {"permissions":{"deny":["Shell(svn commit)","Shell(svn ci)","Shell(git commit)","Shell(git push)"]}}
 # 实测（cursor-agent 2026.12.04）：按命令前缀匹配，`git commit -m x` 被拦，`git -c k=v commit` 拦不住。
-# 没配也有兜底：run_role.sh 运行前后比对版本库，发现提交/推送就报警（退出码 3）。
+# 没配也有兜底：run_role.sh 给执行角色挂了记录用的 git hook，它提交/推送就报警（退出码 3）。
 ADAPTER_QUOTA_RE='usage limit|quota|out of (fast |premium )?requests|exceeded.*(limit|usage)|limit (reached|exceeded)|upgrade (your|to) (plan|pro)|insufficient (credits|balance)|spend limit'
 
 adapter_run() {  # <model> <workdir> <extra_dir> <prompt>

@@ -6,7 +6,9 @@
 
 ### 2026-12-25 (2)
 - **New checks are tested on both sides** (`templates/rule-enforcers.md`): a new lint, hook or alarm must fire on a real past mistake and must also let a legitimate action from real work through.
-- Why: the "executor committed or pushed" alarm in `run_role.sh` has fired 3 times, and all 3 were the lead's own git actions (pull, branch switch, merge) while the designer ran in the background. The alarm itself is not fixed yet.
+- **The "executor committed or pushed" alarm no longer blames the executor for the lead's git actions**: it had fired 3 times, all 3 on the lead's own pull, branch switch or merge while the designer ran in the background. The executor's process now carries recording git hooks (`scripts/githooks/`, passed by environment variable; the repo config is untouched), so only its own commits, branch moves and pushes exit 3. Other changes print a note. svn still compares `svnversion`.
+- **A run with no output is a failure** (exit 4, logged to the handoff, counted by `gate_report.py stats`): agy exits 0 after a denied file read without saying anything.
+- Tested with a fake executor (16 cases) and real runs: cursor-agent's branch change was caught, an agy run passed. Not confirmed: whether claude passes the variable to its commands (it refused the test commands). If a CLI drops it, you get the note instead of exit 3.
 - Source: rebelytics/one-skill-to-rule-them-all (task-observer).
 
 ### 2026-12-25
@@ -136,7 +138,9 @@
 
 ### 2026-12-25 (2)
 - **新检查要测两面**（`templates/rule-enforcers.md`）：新的 lint、hook 或报警，既要在真实犯过的错上报出来，也要放行一条真实工作里的正常操作。
-- 原因：`run_role.sh` 的「越权提交」报警响过 3 次，3 次都是设计稿在后台跑时主控自己的 git 操作（拉取、切分支、合并）。报警本身还没修。
+- **「越权提交」报警不再冤枉执行角色**：它响过 3 次，3 次都是设计稿在后台跑时主控自己在拉取、切分支、合并。现在执行角色的进程带着记录用的 git hook（`scripts/githooks/`，用环境变量传，不改仓库配置），只有它自己提交、动分支、推送才退出码 3；别的变化只提示一句。svn 仍靠比对 `svnversion`。
+- **没有产出算失败**（退出码 4，记进交接，`gate_report.py stats` 会统计）：agy 被拒读文件后什么都没说，也退出 0。
+- 测试：假执行角色 16 种情况；真实运行里 cursor-agent 动分支被抓到，agy 正常通过。没确认的：claude 会不会把变量传给它跑的命令（测试命令被它自己拒了）；哪个 CLI 不传，就只会看到提示，不会退出码 3。
 - 来源：rebelytics/one-skill-to-rule-them-all（task-observer）。
 
 ### 2026-12-25

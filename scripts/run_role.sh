@@ -21,8 +21,10 @@
 #   - 续接：每次运行把会话 ID、模型、任务书记在日志旁的 .session 文件；--resume 只认这个文件，不接受手填 ID
 #     （cursor-agent 遇到不存在的 ID 不报错，会悄悄开空会话）。续接沿用上次的模型，不换备用模型；
 #     轮次仍算在最初那份任务书头上（dispatch_guard / gate_report 都读 .session）
-#   - 提交绊线：运行前后比对版本库（git HEAD / 上游分支、svnversion），执行角色提交或推送了就报警，
-#     退出码 3，并写进 leader-handoff.md
+#   - 提交绊线（git）：执行角色的进程带着记录用的 git hook（scripts/githooks/），它在本仓库提交、动分支或推送
+#     就留下记录 → 报警，退出码 3，写进 leader-handoff.md。主控自己同时做的 git 操作不带这个 hook，
+#     只提示「有变化但不是执行角色留下的」，不算越权。svn 没有客户端 hook，仍靠前后比对 svnversion
+#   - 空产出：退出码 0 但没有任何正文（例如 agy 被拒读文件后什么都没说）算失败，退出码 4
 # 启动建议：用主控代理自己的「后台任务」功能运行本脚本（终端可见、完成会通知），
 #          不要用 ( cmd & ) / nohup 脱离启动。
 
@@ -153,18 +155,27 @@ HANDOFF="$SOP_HOME/leader-handoff.md"
 TASK_TITLE="$(printf '%s\n' "$TASK" | grep -m1 -v '^[[:space:]]*$' | sed 's/^#* *//' | cut -c1-60)"
 handoff_note() { [ $PROBE -eq 1 ] || echo "- $(date '+%Y-%m-%d %H:%M') [run_role] ${ROLE}「${TASK_TITLE}」${1} · 日志 ${LOG}" >> "$HANDOFF"; }
 
-vcs_state() {  # 提交 / 推送会改变的状态：git HEAD + 上游分支，svn 工作区版本号
+vcs_state() {  # 提交 / 推送会改变的状态：git HEAD + 上游分支
   ( cd "$ROOT" || exit 0
     git rev-parse -q --verify HEAD 2>/dev/null
     git rev-parse -q --verify '@{u}' 2>/dev/null
-    [ -d .svn ] && command -v svnversion >/dev/null && svnversion . 2>/dev/null
   ) | tr '\n' ' '
+}
+svn_state() { ( cd "$ROOT" && [ -d .svn ] && command -v svnversion >/dev/null && svnversion . 2>/dev/null ); }
+
+# 只给执行角色的进程挂上记录 hook：用环境变量传 core.hooksPath，不改仓库配置，主控的 git 不受影响。
+GIT_TRACE_FILE=""
+executor_git_env() {
+  local n="${GIT_CONFIG_COUNT:-0}" common
+  common="$(cd "$ROOT" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+  export "GIT_CONFIG_KEY_$n=core.hooksPath" "GIT_CONFIG_VALUE_$n=$HERE/githooks" "GIT_CONFIG_COUNT=$((n + 1))"
+  export SOP_GIT_TRACE="$GIT_TRACE_FILE" SOP_GIT_COMMON="$common"
 }
 
 run_with_timeout() {  # <分钟> <日志> ；自身会话里跑 adapter_run，超时杀整组
   local min="$1" log="$2" pid waited=0 limit
   set -m
-  adapter_run "$m" "$WORKDIR" "$EXTRA" "$PROMPT" < /dev/null > "$log" 2>&1 &
+  ( executor_git_env; adapter_run "$m" "$WORKDIR" "$EXTRA" "$PROMPT" ) < /dev/null > "$log" 2>&1 &
   pid=$!
   set +m
   if [ "$min" -le 0 ] 2>/dev/null; then wait "$pid"; return $?; fi
@@ -181,7 +192,8 @@ run_with_timeout() {  # <分钟> <日志> ；自身会话里跑 adapter_run，�
   wait "$pid"
 }
 
-VCS_BEFORE="$(vcs_state)"
+VCS_BEFORE="$(vcs_state)"; SVN_BEFORE="$(svn_state)"
+GIT_TRACE_FILE="$(mktemp)"
 if [ -z "$RESUME" ] && [ "${SOP_FORCE_FALLBACK:-0}" = "1" ] && [ -n "$FALLBACK" ]; then
   CANDIDATES="$FALLBACK"
 else
@@ -206,6 +218,11 @@ for m in $CANDIDATES; do
     rc=75
     continue
   fi
+  if [ $rc -eq 0 ] && { ! grep -q '[^[:space:]]' "$LOG" || { [ -n "${ADAPTER_EMPTY_RE:-}" ] && grep -Eq "$ADAPTER_EMPTY_RE" "$LOG"; }; }; then
+    echo "没有产出（退出码 0，但没有正文）→ 按失败处理，看日志里的原因再决定重派"
+    handoff_note "未完成 · 没有产出"
+    rc=4
+  fi
   break
 done
 
@@ -227,12 +244,20 @@ if [ $rc -ne 124 ] && [ $PROBE -eq 0 ]; then
   esac
 fi
 
-VCS_AFTER="$(vcs_state)"
-if [ "$VCS_BEFORE" != "$VCS_AFTER" ]; then
-  echo "!!! 执行期间版本库出现新提交或推送（前：${VCS_BEFORE} / 后：${VCS_AFTER}）——执行角色不许提交，先查清再继续"
+VCS_AFTER="$(vcs_state)"; SVN_AFTER="$(svn_state)"
+if [ -s "$GIT_TRACE_FILE" ]; then
+  echo "!!! 执行角色在本仓库提交、动了分支或推送——不许这样做，先查清再继续："
+  sort -u "$GIT_TRACE_FILE" | head -10
   handoff_note "越权 · 版本库被提交/推送"
   [ $rc -eq 0 ] && rc=3
+elif [ "$SVN_BEFORE" != "$SVN_AFTER" ]; then
+  echo "!!! 执行期间 svn 版本号变了（前：${SVN_BEFORE} / 后：${SVN_AFTER}）——执行角色不许提交，先查清再继续"
+  handoff_note "越权 · 版本库被提交/推送"
+  [ $rc -eq 0 ] && rc=3
+elif [ "$VCS_BEFORE" != "$VCS_AFTER" ]; then
+  echo "提示：执行期间 git 有变化（前：${VCS_BEFORE} / 后：${VCS_AFTER}），没有执行角色留下的记录，多半是主控自己提交、切分支或拉取；不是你做的就查一下"
 fi
+rm -f "$GIT_TRACE_FILE"
 
 if [ "$ROLE" = designer ] && [ $PROBE -eq 0 ] && [ -f "$DIR/index.html" ]; then
   echo "--- 设计稿自检："

@@ -1,0 +1,6 @@
+#!/bin/sh
+# 只记录，不拦截。说明见 reference-transaction。
+[ -n "$SOP_GIT_TRACE" ] || exit 0
+[ "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" = "$SOP_GIT_COMMON" ] || exit 0
+echo "推送到 $1" >> "$SOP_GIT_TRACE"
+exit 0
