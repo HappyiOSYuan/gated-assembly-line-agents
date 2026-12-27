@@ -4,6 +4,9 @@
 
 ## English
 
+### 2026-12-26 (3)
+- **Who does the work is asked once and then only announced**: onboarding explains the choice in plain words (a separate session of the same CLI, or another vendor's CLI; built-in sub-agents are offered only when Claude Code is the lead). After splitting the work, the lead lists "task → who → model" and dispatches without waiting.
+
 ### 2026-12-26 (2)
 - **Onboarding a new project** (`references/onboarding.md`): the lead inspects the project, asks at most 4 questions it could not answer itself, writes only what the project lacks (config, `AGENTS.md`, build summary, review rules) with the user's own model, and tests every script on both sides before turning it on. Rules are written only for mistakes the user can name.
 - **No usable Python 3.8+ stops the dispatch** (exit 7). Before, the circuit breaker and the dispatch log were skipped with only a "command not found" line and the run still exited 0.
@@ -163,6 +166,9 @@
 ---
 
 ## 中文
+
+### 2026-12-26 (3)
+- **谁来做只问一次，之后只告知**：接入时用大白话讲清选项（同一家另开会话、换另一家；自带子代理只在 Claude Code 当主控时列出）。任务拆好后，主控列出「任务 → 谁做 → 什么模型」，不等回复，直接派。
 
 ### 2026-12-26 (2)
 - **接入新项目**（`references/onboarding.md`）：主控先自己查项目，一次问完最多 4 个查不到的问题，再用用户自己的模型只写项目缺的东西（配置、`AGENTS.md`、构建摘要、审查规则），每个脚本两面都测过才启用。只有用户举得出的错误才写成规则。
