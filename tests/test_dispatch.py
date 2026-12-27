@@ -71,6 +71,21 @@ class Case(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout
 
+    # ---- 没有 Python 就不派 ----
+    def test_no_usable_python_refused(self):
+        fake = os.path.join(self.d, "nopy")
+        os.makedirs(fake)
+        for body in ("exit 127", "exit 1"):      # 没装 / 版本太旧（macOS 没装开发工具时的占位程序也是非 0）
+            with open(os.path.join(fake, "python3"), "w") as f:
+                f.write("#!/bin/bash\n" + body + "\n")
+            os.chmod(os.path.join(fake, "python3"), 0o755)
+            for args in (("coder", "-f", self.brief), ("--probe", "coder")):
+                r = self.role(*args, PATH=fake + ":" + self.env["PATH"])
+                self.assertEqual(r.returncode, 7, r.stderr)
+                self.assertIn("python3", r.stderr)
+        self.assertEqual(self.events(), [])
+        self.assertEqual(self.code(), 0)         # 正常的 Python 照常派
+
     # ---- 熔断 ----
     def test_third_dispatch_refused_then_approved(self):
         self.assertEqual([self.code(), self.code(), self.code()], [0, 0, 5])

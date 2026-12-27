@@ -21,6 +21,8 @@ description: 一个主控代理带两个执行代理（编码、设计）协作�
 
 ## 2. 首次接入一个项目
 
+**照 `references/onboarding.md` 做**：先自己查项目，再一次问完最多 4 个查不到的问题，然后由你写出这个项目缺的配置、构建摘要和规则脚本，当场验证后派第一个活。下面是各项的细节。
+
 1. 复制配置：`cp config.example.sh <项目>/.sop/config.sh`，按注释填编码/设计用的 CLI 适配器和模型。可选适配器见 `scripts/adapters/`；没有的照 `scripts/adapters/README.md` 加一个。
 2. 探活：`scripts/run_role.sh --probe coder` 和 `--probe designer`，两个都回 `OK` 才算接好。
 3. 在项目根建 `AGENTS.md`（所有代理都会读）：分工表 + 项目规则索引 + 每个任务的收尾清单。模板见 `examples/ios-uikit-swiftui/AGENTS.excerpt.md`。项目规则只在一处写正文，AGENTS.md 只做索引。
@@ -169,5 +171,5 @@ description: 一个主控代理带两个执行代理（编码、设计）协作�
 | `scripts/flow.py` | 给用户看的进度（只读会话日志和派发记录，不用主控记账）：哪些派活 / 后台任务在跑、跑了多久、大概还要多久、刚做完什么；`--watch` 在另一个终端标签里一直开着 |
 | `scripts/handoff_rotate.py` | 交接文件只留最近 N 天（默认 7），旧记录归档；接手主控前跑一次 |
 | `templates/` | 任务书、设计任务书、方向（含设计思路）、方向确认、报告、需求审查、自测清单、模块文档、规则 ↔ 强制手段对照表 |
-| `references/` | 各主控的具体做法、方向门、设计稿打分表、审查清单、最坏数据 UI 压测、运行验收、记忆与主控交接、省 token、踩坑、模块文档 |
+| `references/` | 接入新项目、各主控的具体做法、方向门、设计稿打分表、审查清单、最坏数据 UI 压测、运行验收、记忆与主控交接、省 token、踩坑、模块文档 |
 | `examples/ios-uikit-swiftui/` | 一个真实 iOS 项目的接入示例 |

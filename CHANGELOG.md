@@ -4,6 +4,11 @@
 
 ## English
 
+### 2026-12-26 (2)
+- **Onboarding a new project** (`references/onboarding.md`): the lead inspects the project, asks at most 4 questions it could not answer itself, writes only what the project lacks (config, `AGENTS.md`, build summary, review rules) with the user's own model, and tests every script on both sides before turning it on. Rules are written only for mistakes the user can name.
+- **No usable Python 3.8+ stops the dispatch** (exit 7). Before, the circuit breaker and the dispatch log were skipped with only a "command not found" line and the run still exited 0.
+- README: one-line install with `npx skills add`.
+
 ### 2026-12-26
 - From the first real run of the workflow led by agy + Neon (one small OpenSvn requirement, standard lane, no visual change): brief, dispatches, diff review, build, full UI tests and stopping for the user were all done by the lead. The heavy lane with its direction gate is still untested with agy.
 - **A missing executor CLI is caught before dispatch**: exit 6 with a hint, not recorded and not counted by the circuit breaker. agy runs commands in a sandbox where `claude` was not found; that failed run used up one of the two dispatches. Adapters declare `ADAPTER_CLI`.
@@ -158,6 +163,11 @@
 ---
 
 ## 中文
+
+### 2026-12-26 (2)
+- **接入新项目**（`references/onboarding.md`）：主控先自己查项目，一次问完最多 4 个查不到的问题，再用用户自己的模型只写项目缺的东西（配置、`AGENTS.md`、构建摘要、审查规则），每个脚本两面都测过才启用。只有用户举得出的错误才写成规则。
+- **没有能用的 Python 3.8+ 就不派**（退出码 7）。以前熔断和派发记录会被跳过，只多一行「找不到命令」，退出码还是 0。
+- README：补上 `npx skills add` 一行安装。
 
 ### 2026-12-26
 - 来自第一次由 agy + Neon 当主控的真实任务（OpenSvn 一个小需求，标准道，不改视觉）：任务书、派发、审 diff、构建、全套界面测试、停下等用户，主控都做到了。走方向门的重装道，agy 还没试过。
