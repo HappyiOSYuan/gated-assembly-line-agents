@@ -29,6 +29,7 @@
 #     svn 里没有新的 scope start 快照 → 不派，退出码 5。config 里 MAX_DISPATCH / SCOPE_CHECK / SCOPE_DIR 可调
 #   - 每次派发的开始和结束记进 $SOP_HOME/events.jsonl，flow.py / gate_report.py 读它
 #   - 派发前先查执行角色的 CLI 找不找得到：找不到就不派，退出码 6，不算一次派发（多半是主控在沙箱里跑）
+#   - 没有能用的 python3（3.8 以上）也不派，退出码 7：熔断和派发记录都靠它
 #   - 空产出：退出码 0 但没有任何正文（例如 agy 被拒读文件后什么都没说）算失败，退出码 4
 # 启动建议：用主控代理自己的「后台任务」功能运行本脚本（终端可见、完成会通知），
 #          不要用 ( cmd & ) / nohup 脱离启动。
@@ -70,7 +71,7 @@ load_config() {
   exit 2
 }
 
-usage() { sed -n 2,33p "$0" >&2; exit 2; }
+usage() { sed -n 2,34p "$0" >&2; exit 2; }
 
 PROBE=0
 if [ "${1:-}" = "--probe" ]; then PROBE=1; shift; fi
@@ -146,6 +147,13 @@ if [ -n "${ADAPTER_CLI:-}" ] && ! command -v "$ADAPTER_CLI" >/dev/null 2>&1; the
   echo "主控在沙箱里跑命令时常见：申请在沙箱外运行（agy 是 BypassSandbox），再跑同一条命令。沙箱外也找不到，就是没装或不在 PATH 里。" >&2
   echo "当前 PATH：$PATH" >&2
   exit 6
+fi
+
+# 熔断、派发记录、设计稿自检都靠 Python：没有它就会不声不响地跳过，所以派发前就停
+if ! python3 -I -c 'import sys; sys.exit(sys.version_info < (3, 8))' >/dev/null 2>&1; then
+  echo "[没有派发] 需要能运行的 python3（3.8 以上），不算一次派发。没有它，熔断和派发记录都不起作用。" >&2
+  echo "请用户同意后再装：macOS 用 xcode-select --install 或 brew install python；Linux 用系统的包管理器。装好后重跑同一条命令。" >&2
+  exit 7
 fi
 
 if [ $PROBE -eq 1 ]; then

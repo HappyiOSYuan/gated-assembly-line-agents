@@ -44,11 +44,19 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 
 ## Requirements
 
-- bash, Python 3.8+, git or svn
+- bash, Python 3.8+, git or svn (tested on macOS only; `run_role.sh` refuses to dispatch without Python)
 - The CLIs you configure (any subset): `cursor-agent`, `codex`, `claude`, `agy`, `aider`
 - For screenshots: whatever your platform uses (`xcrun simctl`, `adb`, headless Chrome, `screencapture` …); see `references/runtime-verify.md`
 
 ## Install
+
+```bash
+npx skills add HappyiOSYuan/gated-assembly-line-agents
+```
+
+Then open your project in the agent and say **"onboard this project with gated-assembly-line-agents"**. It inspects the project, asks you at most 4 questions, writes the config, `AGENTS.md` and the few project scripts you need with the model you are already using, tests them, and dispatches the first task (`references/onboarding.md`).
+
+<details><summary>Manual install and setup</summary>
 
 Copy (or clone) the folder where your lead agent discovers skills:
 
@@ -71,6 +79,8 @@ mkdir -p .sop && cp ~/.claude/skills/gated-assembly-line-agents/config.example.s
 **Which lead?** Claude Code is the most used one. Antigravity CLI (Gemini) is partly tested as lead; `references/lead-cli.md` lists what works with each. The circuit breaker, the svn scope check and `flow.py` progress work with any lead that dispatches through `run_role.sh`.
 
 Then create an `AGENTS.md` at your project root (roles, rule index, per-task checklist). `examples/ios-uikit-swiftui/AGENTS.excerpt.md` is a starting point.
+
+</details>
 
 ## The flow
 
@@ -159,7 +169,7 @@ Write `scripts/adapters/<name>.sh` with `ADAPTER_QUOTA_RE` and an `adapter_run <
   - 主控代理能起子代理时（如 Claude Code 的 Agent 工具），把任务书交给子代理，**不需要 CLI 和 config.sh**，上下文同样是分开的；
   - 单个会话里主控按顺序扮演三个角色，**不需要 CLI 和 config.sh**，但方向门、任务书、脚本检查、用户验收一道都不能省。
   - 在能读写文件、跑命令的编码代理里，脚本照常可用；只有网页聊天时只能用流程和清单，检查靠人工。
-- 安装：把整个目录放到主控代理的 skills 目录（见上面的表），复制 `config.example.sh` 到项目的 `.sop/config.sh` 填好，`run_role.sh --probe` 探活，然后在项目根建 `AGENTS.md`。
+- 安装：`npx skills add HappyiOSYuan/gated-assembly-line-agents`，然后在项目里对主控说「用 gated-assembly-line-agents 接入这个项目」。它会先自己查项目，最多问你 4 个问题，再用你正在用的模型写好配置、`AGENTS.md` 和项目需要的脚本，验证后派第一个活（`references/onboarding.md`）。需要 Python 3.8+，目前只在 macOS 上测过。想手动装，见上面折叠的表。
 - 流程图（中文版）：
 
   ![gated-assembly-line-agents 流程图](docs/sop-poster.svg)

@@ -21,6 +21,8 @@ Principle: **the user decides, the lead gatekeeps, executors execute.** The lead
 
 ## 2. First-time setup in a project
 
+**Follow `references/onboarding.md`**: inspect the project first, ask at most 4 questions you could not answer yourself (all at once), then write the config, build summary and rule scripts this project lacks, verify them on the spot and dispatch the first task. The details of each item are below.
+
 1. Copy the config: `cp config.example.sh <project>/.sop/config.sh` and fill in the coder/designer adapter and model. Adapters live in `scripts/adapters/`; to add one, follow `scripts/adapters/README.md`.
 2. Health check: `scripts/run_role.sh --probe coder` and `--probe designer`. Both must answer `OK`.
 3. Create `AGENTS.md` at the project root (every agent reads it): role table + project rule index + per-task wrap-up checklist. Template: `examples/ios-uikit-swiftui/AGENTS.excerpt.md`. Project rules are written in one place only; AGENTS.md only indexes them.
@@ -169,5 +171,5 @@ Cost: in mode B the reviewer is the author and is likely to miss its own mistake
 | `scripts/flow.py` | Progress view for the user (reads session logs and the dispatch log, nothing for the lead to record): which dispatches / background tasks are running, for how long, a rough time left, what just finished; keep `--watch` open in another terminal tab |
 | `scripts/handoff_rotate.py` | Keep only the last N days (default 7) in the handoff file and archive the rest; run before taking over as lead |
 | `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, spec review, self-test checklist, module doc, rule ↔ enforcer table |
-| `references/` | Direction gate, design review rubric, review checklist, worst-case UI stress test, runtime verification, memory & handover, token saving, pitfalls, module doc |
+| `references/` | Project onboarding, per-lead notes, direction gate, design review rubric, review checklist, worst-case UI stress test, runtime verification, memory & handover, token saving, pitfalls, module doc |
 | `examples/ios-uikit-swiftui/` | Setup example from a real iOS project |
