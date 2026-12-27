@@ -9,6 +9,7 @@
 - **A missing executor CLI is caught before dispatch**: exit 6 with a hint, not recorded and not counted by the circuit breaker. agy runs commands in a sandbox where `claude` was not found; that failed run used up one of the two dispatches. Adapters declare `ADAPTER_CLI`.
 - **Git worktrees use the main checkout's `.sop/config.sh`** when they have none of their own.
 - Fixed: `takeover_lead.sh` stopped with `ROOT: unbound variable` on macOS's bash 3.2. The `--start` prompt now asks the lead to dispatch outside the sandbox from the start and to write a handoff line at each step.
+- **Design brief spells out the Reduce Motion section** (`templates/design-brief.md`): it only said "accessibility fallback" while `design_lint.py` treats a missing Reduce Motion section as an error, which cost whole revision rounds.
 
 ### 2026-12-25 (4)
 - **The lead is no longer tied to Claude Code (step 1: portable core)**: the circuit breaker and the svn scope check moved from the Claude hook into `run_role.sh` (`scripts/dispatch_log.py`). The 3rd dispatch of the same coder brief within 7 days is refused with exit 5; after the user agrees, re-run with `--approved "<the user's own words>"`, which is written to the handoff file. Runs that hit a quota, produced nothing or were blocked don't count. No new gates.
@@ -163,6 +164,7 @@
 - **派发前先查执行角色的 CLI 在不在**：找不到就不派，退出码 6 并给提示，不记录、不占熔断次数。agy 在沙箱里跑命令，找不到 `claude`，那次失败白占了一次派发。适配器用 `ADAPTER_CLI` 声明命令名。
 - **git worktree 里没有 `.sop/config.sh` 时，用主工作区的那份**。
 - 修复：`takeover_lead.sh` 在 macOS 的 bash 3.2 下报 `ROOT: unbound variable` 起不来。`--start` 的开场白补了两条：派发一开始就申请出沙箱；每一步在交接文件写一行。
+- **设计任务书写明「减弱动态效果」一节**（`templates/design-brief.md`）：原来只写「可访问性回退」，而 `design_lint.py` 缺了这节就报错，因此白白返工过几轮。
 
 ### 2026-12-25 (4)
 - **主控不再限定 Claude Code（第 1 步：通用核心）**：熔断和 svn 的 scope 检查从 Claude 的 hook 搬进 `run_role.sh`（`scripts/dispatch_log.py`）。同一份编码任务书 7 天内第 3 次派发会被拒绝，退出码 5；用户同意后用 `--approved "<用户原话>"` 再派，原话记进交接文件。额度用完、没有产出、受阻不算次数。没加新关卡。
