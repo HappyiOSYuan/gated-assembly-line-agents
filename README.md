@@ -41,7 +41,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 | `scripts/takeover_lead.sh` | `--start` opens a lead session with `LEAD_CLI`; otherwise hand over the lead role to a backup CLI via shared `leader-handoff.md` when quota runs out |
 | `scripts/handoff_rotate.py` | Keep only the last 7 days in `leader-handoff.md`, archive the rest (auto-run by `takeover_lead.sh`) |
 | `templates/` | Coder brief, design brief, directions (with design thinking), direction approval, report, spec review, self-test checklist, module doc, rule ↔ enforcer table |
-| `references/` | Design gate, 6-dimension design review rubric, review checklist, worst-case UI stress test, runtime verification, memory & lead handover, token saving, pitfalls, module doc |
+| `references/` | Design gate, 6-dimension design review rubric, review checklist, which test fits which change, mutation check, worst-case UI stress test, runtime verification, memory & lead handover, token saving, pitfalls, module doc |
 | `examples/ios-uikit-swiftui/` | A real (redacted) iOS project setup |
 
 ## Requirements

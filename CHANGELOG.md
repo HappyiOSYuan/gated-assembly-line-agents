@@ -4,6 +4,10 @@
 
 ## English
 
+### 2026-12-29 (3)
+- **Which test fits which change** (`references/test-methods.md`, Chinese): a table from change type to test method, collected from five projects, with links to working examples. New in the workflow: random-input (property) tests, list-consistency checks, a throw-away real service, tests of the installed app, and a table of past bugs and the tests that guard them. Pick 1–2 per change; nothing is mandatory.
+- **Spec review**: with more than 5 findings, a second fresh session tries to refute them before the lead verifies (`templates/spec-review.md`).
+
 ### 2026-12-29 (2)
 - **One command for a project's checks** (`scripts/checks.py`, `.sop/checks.json`): runs build, tests and a smoke start, keeps going after a failure, and saves logs, the version and a result table to paste into the self-test checklist. A smoke check passes when the program is still running after N seconds and its output has none of the listed error texts. It reports only and blocks nothing. Reason: 24 of 334 coding rounds showed no check at all (not verified one by one).
 - `gate_report.py` counts `checks.py` as a build and a test. It cannot see which commands were in the list.
@@ -176,6 +180,10 @@
 ---
 
 ## 中文
+
+### 2026-12-29 (3)
+- **该用哪种测试**（`references/test-methods.md`）：从五个项目里整理的「改动类型 → 测试方法」表，附可以直接看的例子。工作流里新增的有：随机输入测试、名单一致检查、临时起一个真服务、装好以后再测、问题对照表。每次挑 1–2 种，不要求全做。
+- **需求审查**：问题超过 5 条时，先由另一个新会话反驳一遍，主控再核实（`templates/spec-review.md`）。
 
 ### 2026-12-29 (2)
 - **一条命令跑完项目的检查**（`scripts/checks.py`、`.sop/checks.json`）：构建、测试、冒烟启动依次跑，一项没过也接着跑完，留下日志、版本和可以贴进自测清单的结果表。冒烟：程序启动后 N 秒内没退出、输出里没有列出的报错文字就算过。只记录，不拦。起因：334 轮编码里有 24 轮没看到跑过任何检查（没有逐条核对）。
