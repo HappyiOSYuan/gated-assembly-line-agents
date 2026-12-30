@@ -4,6 +4,10 @@
 
 ## English
 
+### 2026-12-29 (2)
+- **One command for a project's checks** (`scripts/checks.py`, `.sop/checks.json`): runs build, tests and a smoke start, keeps going after a failure, and saves logs, the version and a result table to paste into the self-test checklist. A smoke check passes when the program is still running after N seconds and its output has none of the listed error texts. It reports only and blocks nothing. Reason: 24 of 334 coding rounds showed no check at all (not verified one by one).
+- `gate_report.py` counts `checks.py` as a build and a test. It cannot see which commands were in the list.
+
 ### 2026-12-29
 - **Mutation check** (⑦, `scripts/mutate.py`, `references/mutation-check.md`): after tests pass, break 3–5 key decisions in a temporary copy and rerun. In Tursi's own records, 24 of about 396 broken spots were real test gaps while every test was green. Code that fails to build is reported separately, not counted as caught. For bug fixes, one of the spots is the old code.
 - **Case list in the brief** (`templates/brief.md`): normal, empty, failure, extreme, old data and the user's real environment, required for logic changes. A user-found bug (opening one folder opened the home directory) was missed because only clean test projects had been tried.
@@ -172,6 +176,10 @@
 ---
 
 ## 中文
+
+### 2026-12-29 (2)
+- **一条命令跑完项目的检查**（`scripts/checks.py`、`.sop/checks.json`）：构建、测试、冒烟启动依次跑，一项没过也接着跑完，留下日志、版本和可以贴进自测清单的结果表。冒烟：程序启动后 N 秒内没退出、输出里没有列出的报错文字就算过。只记录，不拦。起因：334 轮编码里有 24 轮没看到跑过任何检查（没有逐条核对）。
+- `gate_report.py` 把 `checks.py` 同时算作编译和测试；清单里具体列了哪些命令，它看不出来。
 
 ### 2026-12-29
 - **改坏抽查**（⑦，`scripts/mutate.py`、`references/mutation-check.md`）：测试全过后，在临时副本里把 3–5 处关键判断改坏再跑。依据是 Tursi 的记录：约 396 处里有 24 处是真的测试缺口，当时测试都是全过的。没编过的单独列出，不算抓到。修 bug 时，其中一处要改回旧写法。

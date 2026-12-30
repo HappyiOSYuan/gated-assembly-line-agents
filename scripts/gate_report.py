@@ -179,14 +179,14 @@ NOTICE = re.compile(r"<task-notification>.*?</task-notification>", re.S)
 NOTICE_ID = re.compile(r"<(?:tool-use-id|task-id)>([^<\s]+)</")
 ACCEPT_LINE = re.compile(r"轮次\s*(?:\d+|\?)|rounds\s*(?:\d+|\?)", re.I)
 DEFAULT_BUILD = (r"xcodebuild|gradlew?\b|npm run build|pnpm (?:run )?build|yarn build|swift build|"
-                 r"cargo build|^make\b|build\.sh")
+                 r"cargo build|^make\b|build\.sh|\bchecks\.py")
 GATES = [  # (名字, 正则, 匹配对象)  "prog" = 脚本文件名；"seg" = 整段命令
     ("scope_start", re.compile(r"(?:scope\.py|task_scope\S*)\s+start\b"), "seg"),
     ("review_diff", re.compile(r"review_diff"), "prog"),
     ("design_lint", re.compile(r"design_lint"), "prog"),
     ("memory_check", re.compile(r"memory_check"), "prog"),
     ("test", re.compile(r"\b(?:npm|pnpm|yarn)\b[^\n]*\b(?:test|typecheck|ui-test|visual|check|lint)\b|\b(?:vitest|vue-tsc|tsc|playwright|pytest)\b"
-                        r"|\bcargo (?:test|clippy|check)|\bswift test|\bgh (?:pr checks|run watch)|gf_(?:logic_test|uitest)"), "seg"),
+                        r"|\bcargo (?:test|clippy|check)|\bswift test|\bgh (?:pr checks|run watch)|gf_(?:logic_test|uitest)|\bchecks\.py"), "seg"),
     ("screenshot", re.compile(r"simctl io .*screenshot|adb .*screencap|screencapture|_shot\b"), "seg"),
 ]
 ENV_ASSIGN = re.compile(r"^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+")

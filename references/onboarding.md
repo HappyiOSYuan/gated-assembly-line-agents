@@ -42,6 +42,7 @@
 |---|---|---|
 | 用 CLI 派活 | 配置，照 `config.example.sh`，只改要改的几项 | `<项目>/.sop/config.sh`，并让版本库忽略 `.sop/` |
 | 总要 | `AGENTS.md`：分工、不能碰的、收尾清单（写明真实的构建和测试命令） | 项目根 |
+| 检查命令有两条以上 | `checks.json`：查到的构建、测试、启动命令，格式见 `scripts/checks.py` 开头 | `<项目>/.sop/` |
 | 构建输出很长，出错时难找 | 构建摘要脚本：只打印错误和改动文件的新增警告，**退出码和原命令一致** | 项目原有的脚本目录，没有就 `tools/` |
 | 用户举得出真实错误，而且能用正则认出来 | `review_rules.py`，给 `review_diff.py --rules` 用，格式见 `examples/ios-uikit-swiftui/rules.py` | 同上 |
 | 真实错误但正则认不出来 | `AGENTS.md` 里写一句话规则 | 项目根 |
