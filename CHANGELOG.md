@@ -4,6 +4,10 @@
 
 ## English
 
+### 2026-12-29 (2)
+- **One command for a project's checks** (`scripts/checks.py`, `.sop/checks.json`): runs build, tests and a smoke start, keeps going after a failure, and saves logs, the version and a result table to paste into the self-test checklist. A smoke check passes when the program is still running after N seconds and its output has none of the listed error texts. It reports only and blocks nothing. Reason: 24 of 334 coding rounds showed no check at all (not verified one by one).
+- `gate_report.py` counts `checks.py` as a build and a test. It cannot see which commands were in the list.
+
 ### 2026-12-26 (3)
 - **Who does the work is asked once and then only announced**: onboarding explains the choice in plain words (a separate session of the same CLI, or another vendor's CLI; built-in sub-agents are offered only when Claude Code is the lead). After splitting the work, the lead lists "task → who → model" and dispatches without waiting.
 
@@ -166,6 +170,10 @@
 ---
 
 ## 中文
+
+### 2026-12-29 (2)
+- **一条命令跑完项目的检查**（`scripts/checks.py`、`.sop/checks.json`）：构建、测试、冒烟启动依次跑，一项没过也接着跑完，留下日志、版本和可以贴进自测清单的结果表。冒烟：程序启动后 N 秒内没退出、输出里没有列出的报错文字就算过。只记录，不拦。起因：334 轮编码里有 24 轮没看到跑过任何检查（没有逐条核对）。
+- `gate_report.py` 把 `checks.py` 同时算作编译和测试；清单里具体列了哪些命令，它看不出来。
 
 ### 2026-12-26 (3)
 - **谁来做只问一次，之后只告知**：接入时用大白话讲清选项（同一家另开会话、换另一家；自带子代理只在 Claude Code 当主控时列出）。任务拆好后，主控列出「任务 → 谁做 → 什么模型」，不等回复，直接派。
