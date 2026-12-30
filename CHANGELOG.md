@@ -4,6 +4,9 @@
 
 ## English
 
+### 2026-12-29 (4)
+- **Case list: one more row, "leaving midway"** (`templates/brief.md`): tapping back or submit while still typing, or going to another page and coming back. In one app module, 3 of the 6 confirmed bugs that reached the user were of this kind, and no row asked about it.
+
 ### 2026-12-29 (3)
 - **Which test fits which change** (`references/test-methods.md`, Chinese): a table from change type to test method, collected from five projects, with links to working examples. New in the workflow: random-input (property) tests, list-consistency checks, a throw-away real service, tests of the installed app, and a table of past bugs and the tests that guard them. Pick 1–2 per change; nothing is mandatory.
 - **Spec review**: with more than 5 findings, a second fresh session tries to refute them before the lead verifies (`templates/spec-review.md`).
@@ -180,6 +183,9 @@
 ---
 
 ## 中文
+
+### 2026-12-29 (4)
+- **情况清单加一行「中途离开」**（`templates/brief.md`）：输到一半点返回或提交、跳走再回来。某个 App 模块里确认漏到用户手上的 6 个 bug，有 3 个是这一类，原来的清单没有一行问到。
 
 ### 2026-12-29 (3)
 - **该用哪种测试**（`references/test-methods.md`）：从五个项目里整理的「改动类型 → 测试方法」表，附可以直接看的例子。工作流里新增的有：随机输入测试、名单一致检查、临时起一个真服务、装好以后再测、问题对照表。每次挑 1–2 种，不要求全做。
