@@ -4,6 +4,12 @@
 
 ## English
 
+### 2026-12-29
+- **Mutation check** (⑦, `scripts/mutate.py`, `references/mutation-check.md`): after tests pass, break 3–5 key decisions in a temporary copy and rerun. In Tursi's own records, 24 of about 396 broken spots were real test gaps while every test was green. Code that fails to build is reported separately, not counted as caught. For bug fixes, one of the spots is the old code.
+- **Case list in the brief** (`templates/brief.md`): normal, empty, failure, extreme, old data and the user's real environment, required for logic changes. A user-found bug (opening one folder opened the home directory) was missed because only clean test projects had been tried.
+- **Memory entries say who decided** (`references/memory-and-handover.md`): the user's words, a lead's proposal the user approved, or the lead's own choice. A lead had recorded its own addition as a user requirement.
+- The note on unit tests without a test target moved from SKILL to the review checklist.
+
 ### 2026-12-26 (3)
 - **Who does the work is asked once and then only announced**: onboarding explains the choice in plain words (a separate session of the same CLI, or another vendor's CLI; built-in sub-agents are offered only when Claude Code is the lead). After splitting the work, the lead lists "task → who → model" and dispatches without waiting.
 
@@ -166,6 +172,12 @@
 ---
 
 ## 中文
+
+### 2026-12-29
+- **改坏抽查**（⑦，`scripts/mutate.py`、`references/mutation-check.md`）：测试全过后，在临时副本里把 3–5 处关键判断改坏再跑。依据是 Tursi 的记录：约 396 处里有 24 处是真的测试缺口，当时测试都是全过的。没编过的单独列出，不算抓到。修 bug 时，其中一处要改回旧写法。
+- **任务书加「情况清单」**（`templates/brief.md`）：正常、空、失败、极端、旧数据、用户的真实环境，改逻辑时必填。起因是用户发现「选一个文件夹却打开家目录」，之前只用干净的测试项目试过。
+- **记忆写明是谁定的**（`references/memory-and-handover.md`）：分清用户原话、主控建议且用户同意、主控自定。起因是主控把自己加的一句记成了「用户要求」。
+- 「没有测试 target 也能写单测」的说明从 SKILL 挪到审查清单。
 
 ### 2026-12-26 (3)
 - **谁来做只问一次，之后只告知**：接入时用大白话讲清选项（同一家另开会话、换另一家；自带子代理只在 Claude Code 当主控时列出）。任务拆好后，主控列出「任务 → 谁做 → 什么模型」，不等回复，直接派。
