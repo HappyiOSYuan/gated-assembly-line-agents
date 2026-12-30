@@ -32,6 +32,7 @@ The chart is the author's real iOS setup. Labels such as `scope.py`, `review_dif
 | `scripts/review_diff.py` | Diff pre-review: changed files, untracked files, out-of-scope files, debug leftovers, pluggable project rules, automatic memory check |
 | `scripts/checks.py` | Run the project's own checks (build, tests, smoke start) from `.sop/checks.json` in one go; keeps logs, version and a result table as evidence; reports only, never blocks |
 | `scripts/design_lint.py` | Mockup lint: anti-template decoration, external assets, ease-in, content parity vs. old mockup / old source strings |
+| `scripts/mutate.py` | Mutation check: break key decisions one by one in a temporary copy and see whether the tests notice |
 | `scripts/memory_check.py` | Check `.agents/MEMORY.md` (line cap, `[tag]`, near-duplicates, dead paths) and `--match` relevant entries into briefs |
 | `scripts/session_search.py` | Search past local session transcripts without an LLM to verify previous user rulings |
 | `scripts/gate_report.py` | Gate diagnosis without an LLM: `stats` over handoff records (old acceptance lines, blocked / timeout); `rounds` counts rounds and rejections from transcripts, with `--list` showing the user's own words; `runs` counts how often each check script ran vs flagged a problem across sessions; `session` lists skipped gates, leaks and breaker violations in a lead transcript with `session#index` evidence |
